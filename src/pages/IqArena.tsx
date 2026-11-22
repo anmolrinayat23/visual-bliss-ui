@@ -6,14 +6,15 @@ import { Link, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import * as AccordionPrimitive from "@radix-ui/react-accordion";
 import {
-  ArrowRight, Award, Check, Loader2, Milk, Minus, Music, NotebookPen, Phone, Plus, Trophy,
+  ArrowRight, Award, Building2, Camera, Check, Gift, GraduationCap, Handshake, Loader2, Milk, Minus, Music, Network,
+  NotebookPen, Phone, Plus, Trophy,
 } from "lucide-react";
 import { isAxiosError } from "axios";
 import api from "@/lib/api";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import {
-  AUTH_REDIRECT_PATH, FAQS_V2, IQ_ARENA, KIT, PRIZE_FACTS, REGISTER_PATH, ROUND_TABS, TERMS_PATH, TICKER, V2,
+  AUTH_REDIRECT_PATH, FAQS, IQ_ARENA, PERKS_V2, PRIZE_FACTS, REGISTER_PATH, ROUND_TABS, TERMS_PATH, TICKER, V2, VIBE_V2,
   formatINR,
 } from "@/lib/iqArena";
 
@@ -172,7 +173,7 @@ const useConfettiRegister = () => {
 const RegisterBanner = ({
   banner, onRegister,
 }: {
-  banner: { desktop: string; mobile: string; alt: string };
+  banner: { desktop: string; mobile: string; ratio: string; alt: string };
   onRegister: (e: MouseEvent<HTMLElement>) => void;
 }) => (
   <button
@@ -188,7 +189,7 @@ const RegisterBanner = ({
         alt={banner.alt}
         loading="lazy"
         decoding="async"
-        className="block aspect-[750/420] w-full object-cover md:aspect-[1400/262]"
+        className={`block w-full object-cover ${banner.ratio}`}
       />
     </picture>
   </button>
@@ -299,6 +300,13 @@ const Hero = ({
                   <span className="font-medium text-slate-400">×</span>{" "}
                   <span className="whitespace-nowrap">{IQ_ARENA.collaborationPartner}</span>
                 </p>
+                <div className="mt-1.5 flex items-center gap-2 border-t border-slate-200 pt-1.5">
+                  <img src="/iq-arena/sparsh-logo.webp" alt="Sparsh Global Business School" className="h-5 w-auto object-contain sm:h-6" />
+                  <p className="text-[11px] font-semibold sm:text-[13px]" style={{ color: C.navy }}>
+                    <span className="font-bold uppercase tracking-[0.12em]" style={{ color: C.orange }}>Hosted by</span>{" "}
+                    <span className="whitespace-nowrap">{IQ_ARENA.venue}</span>
+                  </p>
+                </div>
               </div>
             </div>
             <div className="relative pr-6 sm:pr-10">
@@ -348,7 +356,7 @@ const Hero = ({
               final-year students and graduates planning a Master's in 2027.
             </p>
             <ul className="mt-5 flex flex-wrap gap-2">
-              {[`Sat, 23 Jan 2027`, IQ_ARENA.venue, "Free merch for all"].map((chip) => (
+              {[`Sat, 23 Jan 2027`, IQ_ARENA.venue, "₹90,000 cash prizes"].map((chip) => (
                 <li key={chip} className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-sm sm:text-[13px]">
                   <span className="h-1.5 w-1.5 rounded-full" style={{ background: C.orange }} />
                   {chip}
@@ -523,21 +531,13 @@ const Podium = () => {
 
 // ───────────────────────────────────────────── 4. FREE MERCH
 
-const KIT_ICONS = { bottle: Milk, notebook: NotebookPen, certificate: Award, dj: Music } as const;
-
-const FreeSticker = () => (
-  <div className="absolute right-4 top-4 grid h-[70px] w-[70px] rotate-12 place-items-center rounded-full text-center shadow-lg sm:h-20 sm:w-20" style={{ background: C.yellow }}>
-    <div>
-      <p className="font-anton text-xl leading-none sm:text-2xl" style={{ color: C.navy }}>FREE</p>
-      <p className="text-[8px] font-bold uppercase tracking-wider" style={{ color: C.navy }}>for all</p>
-    </div>
-  </div>
-);
+const PERK_ICONS = { cert: Award, goodies: Gift, industry: Building2, network: Network, social: Camera } as const;
+const VIBE_ICONS = { founders: Handshake, dj: Music, campus: GraduationCap } as const;
 
 const KitPhoto = () => (
-  <div className="relative min-h-[240px] overflow-hidden rounded-[22px] sm:min-h-[300px]" style={{ background: G.navy }}>
+  <div className="relative h-full min-h-[240px] overflow-hidden rounded-[22px] sm:min-h-[300px]" style={{ background: G.navy }}>
     {V2.kitPhoto ? (
-      <img src={V2.kitPhoto} alt="IQ Arena participants with the Educate Me kit" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-[center_35%]" />
+      <img src={V2.kitPhoto} alt="IQ Arena participants at Educate Me" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-[center_35%]" />
     ) : (
       <div aria-hidden className="absolute inset-0 grid place-items-center">
         <div className="flex items-end gap-5 opacity-90">
@@ -548,11 +548,6 @@ const KitPhoto = () => (
       </div>
     )}
     <Grain opacity={0.2} />
-    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-5 pt-16">
-      <p className="font-anton text-3xl uppercase leading-none text-white sm:text-4xl">The Arena Kit</p>
-      <p className="mt-1 text-sm text-white/80">Bottle, notebook and certificate for every participant.</p>
-    </div>
-    <FreeSticker />
   </div>
 );
 
@@ -587,7 +582,7 @@ const Polaroid = ({ src, caption, tilt }: { src?: string; caption: string; tilt:
 
 const Faq = () => (
   <AccordionPrimitive.Root type="single" collapsible defaultValue="faq-0" className="space-y-3">
-    {FAQS_V2.map((f, i) => (
+    {FAQS.map((f, i) => (
       <AccordionPrimitive.Item
         key={f.q}
         value={`faq-${i}`}
@@ -684,7 +679,7 @@ const TicketCard = ({ onRegister, ctaRef }: { onRegister: (e: MouseEvent<HTMLEle
       <span aria-hidden className="absolute -right-3 -top-3 h-6 w-6 rounded-full" style={{ background: "#1E3AA8" }} />
     </div>
     <ul className="space-y-2.5 text-sm text-slate-700">
-      {["All 5 rounds", "Free merch kit", "Certificate + DJ night"].map((t) => (
+      {["All 5 rounds", "₹90,000 prize pool", "Certificate + DJ night"].map((t) => (
         <li key={t} className="flex items-center justify-between">
           {t} <Check className="h-4 w-4 text-emerald-500" />
         </li>
@@ -705,7 +700,7 @@ const TicketCard = ({ onRegister, ctaRef }: { onRegister: (e: MouseEvent<HTMLEle
 const NAV = [
   { id: "rounds", label: "Rounds" },
   { id: "prizes", label: "Prizes" },
-  { id: "merch", label: "Free merch" },
+  { id: "merch", label: "Experience" },
   { id: "faq", label: "FAQ" },
 ];
 
@@ -719,7 +714,7 @@ const IqArena = () => {
     const previous = meta?.getAttribute("content");
     meta?.setAttribute(
       "content",
-      `IQ Arena 2027 by Educate Me and Career Critics: 5 rounds, ${formatINR(IQ_ARENA.prizePool)} in cash prizes and free merch for every participant. 23 January 2027 at Sparsh Business School, Noida. Register for ${formatINR(IQ_ARENA.registrationFee)}.`,
+      `IQ Arena 2027 by Educate Me and Career Critics: 5 rounds, ${formatINR(IQ_ARENA.prizePool)} in cash prizes and a fun-loving experience for every participant. 23 January 2027 at Sparsh Business School, Noida. Register for ${formatINR(IQ_ARENA.registrationFee)}.`,
     );
     return () => { if (meta && previous) meta.setAttribute("content", previous); };
   }, []);
@@ -737,7 +732,7 @@ const IqArena = () => {
   const squad = V2.squadPhotos.length
     ? V2.squadPhotos
     : import.meta.env.DEV
-      ? [{ src: "", caption: "the squad is ready" }, { src: "", caption: "merch in hand" }, { src: "", caption: "are you?" }]
+      ? [{ src: "", caption: "the squad is ready" }, { src: "", caption: "game faces on" }, { src: "", caption: "are you?" }]
       : [];
 
   return (
@@ -798,23 +793,23 @@ const IqArena = () => {
           </div>
         </section>
 
-        {/* 4. Free merch for every participant */}
+        {/* 4. Fun for every participant */}
         <section id="merch" className="scroll-mt-40 py-10 sm:py-14">
           <div className="container mx-auto px-4">
             <Note>everyone wins something</Note>
             <H2>
-              Free merch for
+              Fun for
               <br />
               every participant
             </H2>
-            <Lead>Show up, play, and walk out with the Educate Me kit. No ranking needed.</Lead>
+            <Lead>Show up, play, and walk out with the fun-loving experience. No ranking needed.</Lead>
             <div className="mt-7 grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-6">
               <div className="lg:col-span-7"><KitPhoto /></div>
               <ul className="grid grid-cols-2 gap-3 lg:col-span-5">
-                {KIT.map((k) => {
-                  const Icon = KIT_ICONS[k.key];
+                {PERKS_V2.map((k, i) => {
+                  const Icon = PERK_ICONS[k.key as keyof typeof PERK_ICONS];
                   return (
-                    <li key={k.key} className="rounded-2xl p-4 transition-transform duration-300 hover:-translate-y-1 motion-reduce:transition-none" style={gradientBorder("#FFFAF5")}>
+                    <li key={k.key} className={`rounded-2xl p-4 transition-transform duration-300 hover:-translate-y-1 motion-reduce:transition-none ${i === PERKS_V2.length - 1 ? "col-span-2" : ""}`} style={gradientBorder("#FFFAF5")}>
                       <Icon className="h-6 w-6" style={{ color: C.orange }} />
                       <p className="mt-3 text-sm font-bold" style={{ color: C.navy }}>{k.title}</p>
                       <p className="mt-0.5 text-xs text-slate-500">{k.text}</p>
@@ -826,6 +821,37 @@ const IqArena = () => {
           </div>
         </section>
 
+        {/* 4b. More than a competition: the best 3 cards from the old after-party section */}
+        <section className="py-10 sm:py-14">
+          <div className="container mx-auto px-4">
+            <div className="relative overflow-hidden rounded-[28px] px-5 py-10 sm:px-10 sm:py-14" style={{ background: G.navy }}>
+              <Grain opacity={0.18} />
+              <span aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full opacity-40 blur-[80px]" style={{ background: C.orange }} />
+              <div className="relative">
+                <Note>after the rounds</Note>
+                <H2 light>
+                  More than a competition.
+                  <br />
+                  <span style={{ color: C.yellow }}>It's a whole vibe!</span>
+                </H2>
+                <ul className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                  {VIBE_V2.map((v, i) => {
+                    const Icon = VIBE_ICONS[v.key as keyof typeof VIBE_ICONS];
+                    return (
+                      <li key={v.key} className={`rounded-2xl bg-white/[0.06] p-6 ring-1 ring-white/15 transition-transform duration-300 hover:-translate-y-1 motion-reduce:transition-none ${i === 2 ? "md:col-span-2 lg:col-span-1" : ""}`}>
+                        <span className="grid h-11 w-11 place-items-center rounded-xl shadow-lg" style={{ background: G.button }}>
+                          <Icon className="h-5 w-5 text-white" />
+                        </span>
+                        <p className="mt-4 font-anton text-2xl uppercase leading-none tracking-wide text-white">{v.title}</p>
+                        <p className="mt-2 text-sm leading-relaxed text-white/75">{v.text}</p>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
         {/* 5. The squad, then the Seats band */}
         <section className="py-10 sm:py-14">
           <div className="container mx-auto px-4">
@@ -914,7 +940,7 @@ const IqArena = () => {
             style={{ background: "#141A33" }}
           >
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-white">{formatINR(IQ_ARENA.registrationFee)} + free merch</p>
+              <p className="truncate text-sm font-semibold text-white">{formatINR(IQ_ARENA.registrationFee)} · ₹90K in prizes</p>
               <p className="truncate text-[11px] text-white/60">
                 {V2.closingDateLabel ? `Closes ${V2.closingDateLabel}` : "23 Jan 2027 · Sparsh, Noida"}
               </p>

@@ -269,16 +269,19 @@ export const V2 = {
   // Client photos DSC08251, DSC08253, DSC08237 (originals in iq-arena-assets/client-photos).
   squadPhotos: [
     { src: "/iq-arena/squad-1.webp", caption: "the squad is ready" },
-    { src: "/iq-arena/squad-2.webp", caption: "merch in hand" },
+    { src: "/iq-arena/squad-2.webp", caption: "game faces on" },
     { src: "/iq-arena/squad-3.webp", caption: "are you?" },
   ] as { src: string; caption: string }[],
   // TODO(client): 3 to 5 jury members. Square photos.
   jury: [] as { name: string; role: string; company: string; photo: string }[],
 
   banners: {
-    freeMerch: { desktop: "/iq-arena/banner-free-merch-desktop.jpg", mobile: "/iq-arena/banner-free-merch-mobile.jpg", alt: "Free merch for every participant. Win or lose, you take the kit home. Register now for ₹149." },
-    seats: { desktop: "/iq-arena/banner-seats-desktop.jpg", mobile: "/iq-arena/banner-seats-mobile.jpg", alt: "IQ Arena 2027. Seats are filling up. 23 January 2027, Sparsh, Noida. Register for ₹149." },
-    nextChampion: { desktop: "/iq-arena/banner-next-champion-desktop.jpg", mobile: "/iq-arena/banner-next-champion-mobile.jpg", alt: "Are you the next champion? ₹50,000 for the winner, free merch for everyone. Register for ₹149." },
+    // Client's final banners with the Educate Me, Career Critics and Sparsh logos
+    // (IQ-Arena-Banners-with-Sponsor-Logos). `ratio` is the mobile and desktop image shape.
+    freeMerch: { desktop: "/iq-arena/banner-prize-pop-desktop.webp", mobile: "/iq-arena/banner-prize-pop-mobile.webp", ratio: "aspect-[750/1000] md:aspect-[1920/800]", alt: "IQ Arena 2027 by Educate Me, Career Critics and Sparsh Global Business School. ₹90,000 in cash prizes: ₹50,000, ₹30,000 and ₹10,000. Entry ₹149. Register now." },
+    seats: { desktop: "/iq-arena/banner-torn-poster-desktop.webp", mobile: "/iq-arena/banner-torn-poster-mobile.webp", ratio: "aspect-[750/1000] md:aspect-[1920/800]", alt: "Educate Me, Career Critics and Sparsh Global Business School present IQ Arena 2027, the ultimate quiz championship. 23 January 2027, Sparsh Business School, Noida. Register now for ₹149." },
+    // No sponsor-logo version of this one exists yet, so it stays the banner from the PDF.
+    nextChampion: { desktop: "/iq-arena/banner-next-champion-desktop.jpg", mobile: "/iq-arena/banner-next-champion-mobile.jpg", ratio: "aspect-[750/420] md:aspect-[1400/262]", alt: "Are you the next champion? ₹50,000 for the winner. Register for ₹149." },
   },
 } as const;
 
@@ -296,13 +299,12 @@ export const ROUND_TABS = [
     text: "A high-energy final round that tests presence of mind, knowledge, accuracy and quick thinking." },
 ] as const;
 
-/** TODO(client): confirm the kit list. Taken from the brief (bottle, notebook, certificate, DJ night). */
-export const KIT = [
-  { key: "bottle", title: "EM bottle", text: "Branded, yours to keep" },
-  { key: "notebook", title: "Notebook", text: "For every round" },
-  { key: "certificate", title: "Certificate", text: "CV and LinkedIn ready" },
-  { key: "dj", title: "DJ night", text: "Food and music after" },
-] as const;
+/** The 5 strongest perks from the old page, shown in the "Fun for every participant" section. */
+const pickByKey = <T extends { key: string }>(list: readonly T[], keys: string[]) =>
+  keys.map((k) => list.find((item) => item.key === k)!);
+export const PERKS_V2 = pickByKey(PERKS, ["cert", "goodies", "industry", "network", "social"]);
+/** The 3 best "whole vibe" cards from the old after-party section. */
+export const VIBE_V2 = pickByKey(AFTER_PARTY, ["founders", "dj", "campus"]);
 
 export const PRIZE_FACTS = [
   { key: "cup", badge: "1", text: "Gold medal + the EM-IQ Arena Cup" },
@@ -313,21 +315,11 @@ export const PRIZE_FACTS = [
 
 export const TICKER = [
   "₹90,000 in cash prizes",
-  "Free merch for every participant",
+  "Fun for every participant",
   "5 rounds, 1 champion",
   "23 Jan 2027 · Sparsh, Noida",
   "DJ night after",
 ] as const;
 
-/** FAQ for the v2 page. The first four are the brief's questions. TODO(client): refund rule. */
-export const FAQS_V2 = [
-  { q: "Who can take part?", a: "Final-year undergraduate students, and graduates planning a Master's in 2027 who have not enrolled in one yet. Bring your college ID." },
-  { q: "Do I get merch even if I'm out in round 1?", a: "Yes. Every participant takes the Educate Me kit home, win or lose." },
-  { q: "Is it online or at the venue?", a: `At the venue. IQ Arena is an offline event at ${IQ_ARENA.venue} (${IQ_ARENA.region}) on ${IQ_ARENA.eventDay}, ${IQ_ARENA.eventDateLabel}.` },
-  { q: "Can I register more than once?", a: "No. One registration per participant (per account, email and mobile number)." },
-  { q: "How much does it cost?", a: `₹${IQ_ARENA.registrationFee} entry plus a ₹${IQ_ARENA.platformCharge} platform fee, ₹${IQ_ARENA.totalPayable} in total, paid securely through Razorpay.` },
-  { q: "How are participants selected?", a: "Entries are screened, and shortlisted candidates are invited to the event. Selected candidates get official communication from Educate Me." },
-  { q: "When do I get my confirmation?", a: "Straight away. You see your registration number on screen and get a confirmation email as soon as the payment goes through." },
-] as const;
 
 export const TERMS_PATH = "/iq-arena/terms";
