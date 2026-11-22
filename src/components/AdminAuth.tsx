@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import axios from "axios";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { LogIn, UserPlus, Mail, Lock, User, ArrowRight, Shield, Settings, Database, BarChart3, Phone } from "lucide-react";
+import { LogIn, Mail, Lock, ArrowRight, Shield, Settings, Database, BarChart3 } from "lucide-react";
 
 const AdminAuth = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -46,38 +46,6 @@ const handleAdminLogin = async (e: React.FormEvent) => {
   }
 };
 
-
-const handleAdminSignup = async (e: React.FormEvent) => {
-  e.preventDefault();
-  setIsLoading(true);
-
-  const name = (document.getElementById("admin-signup-name") as HTMLInputElement).value;
-  const email = (document.getElementById("admin-signup-email") as HTMLInputElement).value;
-  const phone = (document.getElementById("admin-signup-phone") as HTMLInputElement).value;
-  const password = (document.getElementById("admin-signup-password") as HTMLInputElement).value;
-
-  try {
-    const res = await axios.post(  `${import.meta.env.VITE_API_URL}/admin/register`,{
-      name,
-      email,
-      phone,
-      password,
-      secretKey: "EDUCATEME-ADMIN-2024", // REQUIRED
-    });
-
-    const adminData = res.data.data;
-
-    localStorage.setItem("adminToken", adminData.token);
-    localStorage.setItem("adminUser", JSON.stringify(adminData));
-
-    navigate("/admin-dashboard", { replace: true });
-
-  } catch (err: any) {
-    alert(err.response?.data?.message || "Admin registration failed");
-  } finally {
-    setIsLoading(false);
-  }
-};
 
   return (
     <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-blue-50 via-white to-indigo-100">
@@ -233,20 +201,13 @@ const handleAdminSignup = async (e: React.FormEvent) => {
             {/* Admin Auth Card */}
             <div className="bg-white/90 backdrop-blur-xl rounded-3xl shadow-2xl border border-blue-200/50 overflow-hidden">
               <Tabs defaultValue="login" className="w-full">
-                <TabsList className="grid w-full grid-cols-2 bg-blue-50 p-2 rounded-none border-b border-blue-200/50">
+                <TabsList className="grid w-full grid-cols-1 bg-blue-50 p-2 rounded-none border-b border-blue-200/50">
                   <TabsTrigger
                     value="login"
                     className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-indigo-600 data-[state=active]:text-white transition-all duration-300 data-[state=active]:shadow-lg rounded-xl"
                   >
                     <LogIn className="w-4 h-4 mr-2" />
                     Admin Login
-                  </TabsTrigger>
-                  <TabsTrigger
-                    value="signup"
-                    className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-indigo-600 data-[state=active]:text-white transition-all duration-300 data-[state=active]:shadow-lg rounded-xl"
-                  >
-                    <UserPlus className="w-4 h-4 mr-2" />
-                    Admin Signup
                   </TabsTrigger>
                 </TabsList>
 
@@ -375,193 +336,6 @@ const handleAdminSignup = async (e: React.FormEvent) => {
                           <Shield className="w-5 h-5 text-blue-600" />
                           <p className="text-sm text-blue-700">
                             <strong>Security Note:</strong> This area is restricted to authorized administrators only.
-                          </p>
-                        </div>
-                      </div>
-                    </motion.div>
-                  </TabsContent>
-
-                  {/* Admin Signup Form */}
-                  <TabsContent value="signup" className="p-8">
-                    <motion.div
-                      initial={{ opacity: 0, x: 20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -20 }}
-                      transition={{ duration: 0.3 }}
-                    >
-                      <div className="text-center mb-8">
-                        <motion.div
-                          initial={{ scale: 0 }}
-                          animate={{ scale: 1 }}
-                          transition={{ type: "spring", delay: 0.2 }}
-                          className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 mb-4 shadow-xl"
-                        >
-                          <UserPlus className="w-10 h-10 text-white" />
-                        </motion.div>
-                        <h2 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-2">
-                          Create Admin Account
-                        </h2>
-                        <p className="text-gray-600">Register new administrator</p>
-                      </div>
-
-                      <form onSubmit={handleAdminSignup} className="space-y-5">
-                        <motion.div
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: 0.1 }}
-                        >
-                          <Label htmlFor="admin-signup-name" className="text-gray-700 font-medium mb-2 block">
-                            Full Name
-                          </Label>
-                          <div className="relative group">
-                            <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 group-focus-within:text-blue-500 transition-colors" />
-                            <Input
-                              id="admin-signup-name"
-                              type="text"
-                              placeholder="John Doe"
-                              className="pl-12 h-14 border-2 border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all rounded-xl"
-                              required
-                            />
-                          </div>
-                        </motion.div>
-
-                        <motion.div
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: 0.2 }}
-                        >
-                          <Label htmlFor="admin-signup-email" className="text-gray-700 font-medium mb-2 block">
-                            Admin Email
-                          </Label>
-                          <div className="relative group">
-                            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 group-focus-within:text-blue-500 transition-colors" />
-                            <Input
-                              id="admin-signup-email"
-                              type="email"
-                              placeholder="admin@educateme.com"
-                              className="pl-12 h-14 border-2 border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all rounded-xl"
-                              required
-                            />
-                          </div>
-                        </motion.div>
-
-                        <motion.div
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: 0.25 }}
-                        >
-                          <Label htmlFor="admin-signup-phone" className="text-gray-700 font-medium mb-2 block">
-                            Contact Phone
-                          </Label>
-                          <div className="relative group">
-                            <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 group-focus-within:text-blue-500 transition-colors" />
-                            <Input
-                              id="admin-signup-phone"
-                              type="tel"
-                              placeholder="1234567890"
-                              className="pl-12 h-14 border-2 border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all rounded-xl"
-                              required
-                            />
-                          </div>
-                        </motion.div>
-
-                        <motion.div
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: 0.3 }}
-                        >
-                          <Label htmlFor="admin-signup-password" className="text-gray-700 font-medium mb-2 block">
-                            Password
-                          </Label>
-                          <div className="relative group">
-                            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 group-focus-within:text-blue-500 transition-colors" />
-                            <Input
-                              id="admin-signup-password"
-                              type="password"
-                              placeholder="••••••••"
-                              className="pl-12 h-14 border-2 border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all rounded-xl"
-                              required
-                            />
-                          </div>
-                        </motion.div>
-
-
-                        <motion.div
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: 0.3 }}
-                        >
-                          <Label htmlFor="role" className="text-gray-700 font-medium mb-2 block">
-                            Admin Role
-                          </Label>
-                          <select
-                            id="role"
-                            className="pl-4 h-14 w-full border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all"
-                            required
-                          >
-                            <option value="">Select Role</option>
-                            <option value="superadmin">usetr</option>
-                            <option value="admin">Admin</option>
-                          </select>
-                        </motion.div>
-
-
-                       
-
-                        <motion.div
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          transition={{ delay: 0.4 }}
-                          className="flex items-start gap-2"
-                        >
-                          <input
-                            type="checkbox"
-                            id="admin-terms"
-                            className="w-4 h-4 mt-1 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                            required
-                          />
-                          <label htmlFor="admin-terms" className="text-sm text-gray-600">
-                            I agree to the{" "}
-                            <a href="#" className="text-blue-600 hover:text-blue-700 hover:underline">
-                              Admin Terms of Service
-                            </a>{" "}
-                            and{" "}
-                            <a href="#" className="text-blue-600 hover:text-blue-700 hover:underline">
-                              Privacy Policy
-                            </a>
-                          </label>
-                        </motion.div>
-
-                        <motion.div
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: 0.5 }}
-                        >
-                          <Button
-                            type="submit"
-                            className="w-full h-14 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 rounded-xl text-base group"
-                            disabled={isLoading}
-                          >
-                            {isLoading ? (
-                              <div className="flex items-center gap-2">
-                                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                                Creating Admin Account...
-                              </div>
-                            ) : (
-                              <div className="flex items-center gap-2">
-                                Create Admin Account
-                                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                              </div>
-                            )}
-                          </Button>
-                        </motion.div>
-                      </form>
-
-                      <div className="mt-6 p-4 bg-orange-50 rounded-xl border border-orange-200">
-                        <div className="flex items-center gap-3">
-                          <Shield className="w-5 h-5 text-orange-600" />
-                          <p className="text-sm text-orange-700">
-                            <strong>Note:</strong> Admin registration requires a valid registration key. Contact system administrator for access.
                           </p>
                         </div>
                       </div>

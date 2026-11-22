@@ -32,6 +32,7 @@ import { Link } from "react-router-dom";
 import axios from "axios";
 import jsPDF from 'jspdf';
 import IqArenaAdminSection from "@/components/admin/IqArenaAdminSection";
+import IqArenaRemindersCard from "@/components/admin/IqArenaRemindersCard";
 
 // Types
 interface UGApplication {
@@ -169,7 +170,8 @@ const AdminDashboard = () => {
   });
 
   const getAuthToken = () => {
-    return localStorage.getItem('authToken') || sessionStorage.getItem('authToken') || localStorage.getItem('adminToken');
+    // The admin login comes first: admin-only routes reject any other token.
+    return localStorage.getItem('adminToken') || localStorage.getItem('authToken') || sessionStorage.getItem('authToken');
   };
 
   // Pagination calculation functions
@@ -945,6 +947,7 @@ const AdminDashboard = () => {
 
         {/* IQ Arena 2027 Registrations */}
         <IqArenaAdminSection />
+        <IqArenaRemindersCard />
 
         {/* Main Applications Table */}
         <motion.div
@@ -1531,7 +1534,9 @@ const AdminDashboard = () => {
                               onClick={async () => {
                                 if(confirm("Delete this lead permanently?")) {
                                   try {
-                                    await api.delete(`/ads/${reg._id}`);
+                                    await api.delete(`/ads/${reg._id}`, {
+                                      headers: { Authorization: `Bearer ${getAuthToken()}` },
+                                    });
                                     fetchAdsRegistrations();
                                   } catch (err) {
                                     alert("Delete failed");

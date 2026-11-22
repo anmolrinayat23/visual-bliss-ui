@@ -3,15 +3,12 @@ import { Link, useNavigate } from "react-router-dom";
 import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import { ArrowRight, CalendarDays, Lightbulb, MapPin, Ticket, TrendingUp, Trophy, User, Users, Zap } from "lucide-react";
 import { Countdown, GradientText, ShineSweep } from "@/components/iq-arena/ArenaShared";
-import { AUTH_REDIRECT_PATH, IQ_ARENA, REGISTER_PATH, ROUNDS, formatINR } from "@/lib/iqArena";
+import { AUTH_REDIRECT_PATH, IQ_ARENA, POSTER, REGISTER_PATH, ROUNDS, formatINR } from "@/lib/iqArena";
 
 // The poster lives in frontend/public (1600 x 900). If it ever fails to load, a poster-style
 // placeholder is shown instead of a broken image.
-const BANNER_SOURCES = ["/iq-arena-2027-banner.jpeg"];
-
-const BANNER_ALT =
-  "IQ Arena 2027 poster: The Ultimate Quiz Championship presented by Educate Me with Career Critics and " +
-  "Sparsh Global Business School. 23 January 2027, Delhi NCR. 5 rounds, one champion.";
+const BANNER_SOURCES = [POSTER.src];
+const BANNER_ALT = POSTER.alt;
 
 const FACTS = [
   { icon: CalendarDays, value: "23 Jan 2027", label: IQ_ARENA.region },
@@ -282,8 +279,8 @@ const IqArenaSpotlight = () => {
                 <img
                   src={BANNER_SOURCES[srcIndex]}
                   alt={BANNER_ALT}
-                  width={1600}
-                  height={900}
+                  width={POSTER.width}
+                  height={POSTER.height}
                   loading="lazy"
                   decoding="async"
                   onError={() => setSrcIndex((i) => i + 1)}

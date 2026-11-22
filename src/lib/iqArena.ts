@@ -23,6 +23,16 @@ export const IQ_ARENA = {
 export const REGISTER_PATH = "/iq-arena/register";
 export const AUTH_REDIRECT_PATH = `/Auth?redirect=${encodeURIComponent(REGISTER_PATH)}`;
 
+/** Official event poster in frontend/public, used on the homepage spotlight and the IQ Arena page. */
+export const POSTER = {
+  src: "/iq-arena-2027-banner.jpeg",
+  width: 1600,
+  height: 900,
+  alt:
+    "IQ Arena 2027 poster: The Ultimate Quiz Championship presented by Educate Me with Career Critics and " +
+    "Sparsh Global Business School. 23 January 2027, Delhi NCR. 5 rounds, one champion.",
+} as const;
+
 export const ASSESSMENT_PILLARS = [
   { key: "intel", title: "Intelligence & Analytical Thinking", text: "Break down problems, connect the dots and reason your way to sharp answers." },
   { key: "comm", title: "Confidence & Communication", text: "Speak with clarity, hold the room and make your point land." },
@@ -236,3 +246,88 @@ export const INDIAN_STATES = [
 ];
 
 export const formatINR = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// IQ Arena page, design v2 (client brief "IQ Arena 2027: the new page", 20 Nov 2026)
+//
+// Content the client still has to send is marked TODO. Each item is optional: while it is
+// empty or null the page shows a designed fallback instead of a broken image or fake data.
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const V2 = {
+  // TODO(client): real closing date, e.g. "15 Jan". Shown in the sticky bar once set.
+  closingDateLabel: null as string | null,
+  // TODO(client): only turn on with a real, up-to-date count. Brief: "show only if real".
+  showRegisteredCount: false,
+
+  // Sculpture mascot, taken from the client's banner SVGs (IQ-Arena-Banners-with-Sponsor-Logos).
+  mascot: "/iq-arena/mascot-head.webp" as string | null,
+  // Client photo DSC08244 (original in iq-arena-assets/client-photos).
+  kitPhoto: "/iq-arena/arena-kit.webp" as string | null,
+  // TODO(client): Sparsh campus photo, e.g. "/iq-arena/sparsh-campus.jpg".
+  venuePhoto: null as string | null,
+  // Client photos DSC08251, DSC08253, DSC08237 (originals in iq-arena-assets/client-photos).
+  squadPhotos: [
+    { src: "/iq-arena/squad-1.webp", caption: "the squad is ready" },
+    { src: "/iq-arena/squad-2.webp", caption: "merch in hand" },
+    { src: "/iq-arena/squad-3.webp", caption: "are you?" },
+  ] as { src: string; caption: string }[],
+  // TODO(client): 3 to 5 jury members. Square photos.
+  jury: [] as { name: string; role: string; company: string; photo: string }[],
+
+  banners: {
+    freeMerch: { desktop: "/iq-arena/banner-free-merch-desktop.jpg", mobile: "/iq-arena/banner-free-merch-mobile.jpg", alt: "Free merch for every participant. Win or lose, you take the kit home. Register now for ₹149." },
+    seats: { desktop: "/iq-arena/banner-seats-desktop.jpg", mobile: "/iq-arena/banner-seats-mobile.jpg", alt: "IQ Arena 2027. Seats are filling up. 23 January 2027, Sparsh, Noida. Register for ₹149." },
+    nextChampion: { desktop: "/iq-arena/banner-next-champion-desktop.jpg", mobile: "/iq-arena/banner-next-champion-mobile.jpg", alt: "Are you the next champion? ₹50,000 for the winner, free merch for everyone. Register for ₹149." },
+  },
+} as const;
+
+/** Round tabs. Titles and lines for rounds 2 to 5 come from the client's original event brief. */
+export const ROUND_TABS = [
+  { no: "01", tab: "The GD Battle", title: "The GD Battle", sub: "Group discussion", tag: "Elimination round", hot: true,
+    text: "Test your communication, perspective, confidence and ability to work with others. The strongest voices move to round 2." },
+  { no: "02", tab: "The Idea Stage", title: "The Idea Stage", sub: "Presentation", tag: "Round 2", hot: false,
+    text: "Bring your topic and present your vision. Impress the jury with your creativity and presentation skills." },
+  { no: "03", tab: "Business Challenge", title: "The Business Challenge", sub: "Real-world case study", tag: "Round 3", hot: false,
+    text: "Analyse a real business situation, spot the challenges and present practical solutions." },
+  { no: "04", tab: "Pitch Yourself", title: "Pitch Yourself", sub: "Personal branding", tag: "Elimination round", hot: true,
+    text: "Show your personality, strengths and achievements, and convince the jury why YOU stand out." },
+  { no: "05", tab: "Rapid Fire", title: "The Rapid Fire", sub: "Think fast. Answer smart.", tag: "Grand finale", hot: false,
+    text: "A high-energy final round that tests presence of mind, knowledge, accuracy and quick thinking." },
+] as const;
+
+/** TODO(client): confirm the kit list. Taken from the brief (bottle, notebook, certificate, DJ night). */
+export const KIT = [
+  { key: "bottle", title: "EM bottle", text: "Branded, yours to keep" },
+  { key: "notebook", title: "Notebook", text: "For every round" },
+  { key: "certificate", title: "Certificate", text: "CV and LinkedIn ready" },
+  { key: "dj", title: "DJ night", text: "Food and music after" },
+] as const;
+
+export const PRIZE_FACTS = [
+  { key: "cup", badge: "1", text: "Gold medal + the EM-IQ Arena Cup" },
+  { key: "cash", badge: "₹", text: "Cash handed over on stage, same day" },
+  { key: "medals", badge: "3", text: "Medals for the top three" },
+  { key: "cert", badge: "✓", text: "Merit certificates for finalists" },
+] as const;
+
+export const TICKER = [
+  "₹90,000 in cash prizes",
+  "Free merch for every participant",
+  "5 rounds, 1 champion",
+  "23 Jan 2027 · Sparsh, Noida",
+  "DJ night after",
+] as const;
+
+/** FAQ for the v2 page. The first four are the brief's questions. TODO(client): refund rule. */
+export const FAQS_V2 = [
+  { q: "Who can take part?", a: "Final-year undergraduate students, and graduates planning a Master's in 2027 who have not enrolled in one yet. Bring your college ID." },
+  { q: "Do I get merch even if I'm out in round 1?", a: "Yes. Every participant takes the Educate Me kit home, win or lose." },
+  { q: "Is it online or at the venue?", a: `At the venue. IQ Arena is an offline event at ${IQ_ARENA.venue} (${IQ_ARENA.region}) on ${IQ_ARENA.eventDay}, ${IQ_ARENA.eventDateLabel}.` },
+  { q: "Can I register more than once?", a: "No. One registration per participant (per account, email and mobile number)." },
+  { q: "How much does it cost?", a: `₹${IQ_ARENA.registrationFee} entry plus a ₹${IQ_ARENA.platformCharge} platform fee, ₹${IQ_ARENA.totalPayable} in total, paid securely through Razorpay.` },
+  { q: "How are participants selected?", a: "Entries are screened, and shortlisted candidates are invited to the event. Selected candidates get official communication from Educate Me." },
+  { q: "When do I get my confirmation?", a: "Straight away. You see your registration number on screen and get a confirmation email as soon as the payment goes through." },
+] as const;
+
+export const TERMS_PATH = "/iq-arena/terms";

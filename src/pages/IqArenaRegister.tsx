@@ -14,7 +14,8 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ArenaBackground, Countdown, GradientText, IqArenaTerms } from "@/components/iq-arena/ArenaShared";
+import { Countdown, IqArenaTerms } from "@/components/iq-arena/ArenaShared";
+import { C, G, Grain, Note, gradientBorder } from "@/components/iq-arena/v2Theme";
 import {
   AUTH_REDIRECT_PATH, COLLEGE_YEAR_OPTIONS, ENTRANCE_EXAM_OPTIONS, GENDER_OPTIONS, GRADUATION_YEAR_OPTIONS,
   INDIAN_STATES, IQ_ARENA, MASTERS_AIM_OPTIONS, formatINR,
@@ -139,13 +140,16 @@ const formFromRegistration = (r: Registration, base: FormState): FormState => ({
   termsAccepted: false,
 });
 
-// ─────────────────────────────────────────── small UI building blocks
+// ─────────────────────────────────────────── small UI building blocks (design v2, light)
 
 const inputClass =
-  "h-12 rounded-xl border-white/10 bg-white/[0.04] text-white placeholder:text-white/30 focus-visible:border-orange-400/60 focus-visible:ring-2 focus-visible:ring-orange-500/30 focus-visible:ring-offset-0";
+  "h-12 rounded-xl border-slate-200 bg-white text-[15px] text-slate-900 shadow-sm placeholder:text-slate-400 focus-visible:border-[#FF6A13] focus-visible:ring-2 focus-visible:ring-[#FF6A13]/25 focus-visible:ring-offset-0";
 
 const selectTriggerClass =
-  "h-12 rounded-xl border-white/10 bg-white/[0.04] text-white data-[placeholder]:text-white/30 focus:ring-2 focus:ring-orange-500/30 focus:ring-offset-0";
+  "h-12 rounded-xl border-slate-200 bg-white text-[15px] text-slate-900 shadow-sm data-[placeholder]:text-slate-400 focus:border-[#FF6A13] focus:ring-2 focus:ring-[#FF6A13]/25 focus:ring-offset-0";
+
+const selectContentClass = "max-h-72 rounded-xl border-slate-200 bg-white text-slate-900";
+const selectItemClass = "rounded-lg focus:bg-orange-50 focus:text-[#0F1B4D]";
 
 const FormSection = ({
   step, title, subtitle, icon: Icon, children,
@@ -154,16 +158,24 @@ const FormSection = ({
     initial={{ opacity: 0, y: 20 }}
     animate={{ opacity: 1, y: 0 }}
     transition={{ duration: 0.5, delay: step * 0.08, ease: "easeOut" }}
-    className="rounded-3xl border border-white/10 bg-[#0d0d17]/90 p-6 shadow-xl shadow-black/30 backdrop-blur sm:p-8"
+    className="rounded-[22px] p-6 shadow-[0_20px_40px_-28px_rgba(15,27,77,0.45)] sm:p-8"
+    style={gradientBorder()}
   >
-    <div className="mb-7 flex items-start gap-4">
-      <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-orange-500 to-rose-500 shadow-lg shadow-orange-500/25">
-        <Icon className="h-6 w-6 text-white" />
+    <div className="mb-7 flex items-center gap-4">
+      <div className="relative grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-2xl" style={{ background: G.navy }}>
+        <Grain opacity={0.2} />
+        <Icon className="relative h-6 w-6 text-white" />
+        <span
+          className="absolute -right-1 -top-1 grid h-6 w-6 place-items-center rounded-full font-anton text-xs text-[#0F1B4D] ring-2 ring-white"
+          style={{ background: C.yellow }}
+        >
+          {step}
+        </span>
       </div>
       <div>
-        <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-orange-300/80">Step {step} of 4</p>
-        <h2 className="text-xl font-extrabold text-white">{title}</h2>
-        <p className="mt-0.5 text-sm text-white/50">{subtitle}</p>
+        <p className="text-[11px] font-bold uppercase tracking-[0.22em]" style={{ color: C.orange }}>Step {step} of 4</p>
+        <h2 className="font-anton text-[26px] uppercase leading-none sm:text-[30px]" style={{ color: C.navy }}>{title}</h2>
+        <p className="mt-1 text-sm text-slate-500">{subtitle}</p>
       </div>
     </div>
     {children}
@@ -174,14 +186,14 @@ const Field = ({
   id, label, error, hint, children, className = "",
 }: { id: keyof FormState; label: string; error?: string; hint?: string; children: ReactNode; className?: string }) => (
   <div id={`field-${id}`} className={`scroll-mt-32 ${className}`}>
-    <label htmlFor={id} className="mb-2 block text-sm font-semibold text-white/80">
-      {label} <span className="text-orange-400">*</span>
+    <label htmlFor={id} className="mb-2 block text-sm font-semibold" style={{ color: C.navy }}>
+      {label} <span style={{ color: C.orange }}>*</span>
     </label>
     {children}
     {error ? (
-      <p className="mt-1.5 text-xs font-medium text-rose-400">{error}</p>
+      <p className="mt-1.5 text-xs font-medium text-rose-600">{error}</p>
     ) : hint ? (
-      <p className="mt-1.5 text-xs text-white/35">{hint}</p>
+      <p className="mt-1.5 text-xs text-slate-500">{hint}</p>
     ) : null}
   </div>
 );
@@ -199,15 +211,16 @@ const ChipGroup = ({
           role="radio"
           aria-checked={active}
           onClick={() => onChange(opt)}
-          className={`relative flex h-12 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-bold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400/60 ${
+          className={`relative flex min-h-12 items-center justify-center gap-2 rounded-xl border px-3 py-2 text-center text-sm font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A13]/40 ${
             active
-              ? "border-transparent bg-gradient-to-r from-orange-500 to-rose-500 text-white shadow-lg shadow-orange-500/25"
-              : `bg-white/[0.03] text-white/70 hover:border-orange-400/40 hover:bg-white/[0.06] hover:text-white ${
-                  invalid ? "border-rose-500/50" : "border-white/10"
+              ? "border-transparent text-white shadow-[0_10px_22px_-12px_rgba(15,27,77,0.8)]"
+              : `bg-white text-slate-700 hover:-translate-y-0.5 hover:border-[#FF6A13]/60 hover:text-[#0F1B4D] ${
+                  invalid ? "border-rose-400" : "border-slate-200"
                 }`
           }`}
+          style={active ? { background: C.navy } : undefined}
         >
-          {active && <Check className="h-4 w-4" />}
+          {active && <Check className="h-4 w-4 shrink-0" style={{ color: C.yellow }} />}
           {opt}
         </button>
       );
@@ -230,23 +243,26 @@ const Stepper = ({ current }: { current: number }) => {
           <li key={s.label} className="flex flex-1 items-center last:flex-none">
             <div className="flex flex-col items-center gap-2">
               <div
-                className={`grid h-11 w-11 place-items-center rounded-full border-2 transition-all ${
-                  done
-                    ? "border-emerald-400 bg-emerald-500/20 text-emerald-300"
-                    : active
-                      ? "border-orange-400 bg-orange-500/20 text-orange-200 shadow-[0_0_24px_rgba(249,115,22,0.5)]"
-                      : "border-white/15 bg-white/[0.03] text-white/35"
+                className={`grid h-11 w-11 place-items-center rounded-full transition-all ${
+                  done || active ? "text-white" : "border-2 border-slate-200 bg-white text-slate-400"
                 }`}
+                style={
+                  done
+                    ? { background: C.navy }
+                    : active
+                      ? { background: G.button, boxShadow: "0 8px 22px -6px rgba(255,106,19,0.7)" }
+                      : undefined
+                }
               >
-                {done ? <Check className="h-5 w-5" /> : <s.icon className="h-5 w-5" />}
+                {done ? <Check className="h-5 w-5" style={{ color: C.yellow }} /> : <s.icon className="h-5 w-5" />}
               </div>
-              <span className={`text-xs font-semibold ${active ? "text-white" : "text-white/45"}`}>{s.label}</span>
+              <span className={`text-xs font-semibold ${active || done ? "text-[#0F1B4D]" : "text-slate-400"}`}>{s.label}</span>
             </div>
             {i < steps.length - 1 && (
-              <div className="mx-2 mb-6 h-0.5 flex-1 rounded-full bg-white/10">
+              <div className="mx-2 mb-6 h-1 flex-1 rounded-full bg-slate-200">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-orange-500 to-emerald-400 transition-all duration-500"
-                  style={{ width: done ? "100%" : "0%" }}
+                  className="h-full rounded-full transition-all duration-500"
+                  style={{ width: done ? "100%" : "0%", background: G.button }}
                 />
               </div>
             )}
@@ -256,6 +272,15 @@ const Stepper = ({ current }: { current: number }) => {
     </ol>
   );
 };
+
+/** Big Anton page heading with one word on an orange tilted strip, like "2027" on the landing page. */
+const PageTitle = ({ before, highlight, after = "" }: { before: string; highlight: string; after?: string }) => (
+  <h1 className="font-anton text-[44px] uppercase leading-[0.95] sm:text-6xl lg:text-[72px]" style={{ color: C.navy }}>
+    {before}{" "}
+    <span className="inline-block -rotate-2 px-3 text-white" style={{ background: C.orange }}>{highlight}</span>
+    {after}
+  </h1>
+);
 
 // ─────────────────────────────────────────── success view
 
@@ -269,7 +294,7 @@ const Confetti = () => {
           x: Math.cos(angle) * dist,
           y: Math.sin(angle) * dist,
           rotate: Math.random() * 540 - 270,
-          color: ["#f97316", "#fbbf24", "#f43f5e", "#a855f7", "#34d399", "#38bdf8"][i % 6],
+          color: [C.orange, C.yellow, C.royal, C.navy, "#FFA552", "#7FA0FF"][i % 6],
           size: 6 + Math.random() * 6,
           delay: Math.random() * 0.15,
         };
@@ -314,45 +339,48 @@ const SuccessView = ({ registration }: { registration: Registration }) => {
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
           transition={{ type: "spring", stiffness: 200, damping: 12, delay: 0.1 }}
-          className="relative mx-auto grid h-24 w-24 place-items-center rounded-full bg-emerald-500/15 shadow-[0_0_80px_rgba(52,211,153,0.45)] ring-2 ring-emerald-400/60"
+          className="relative mx-auto grid h-24 w-24 place-items-center rounded-full shadow-[0_18px_40px_-12px_rgba(16,185,129,0.6)]"
+          style={{ background: "linear-gradient(135deg, #10B981 0%, #34D399 100%)" }}
         >
-          <CheckCircle className="h-12 w-12 text-emerald-300" />
+          <CheckCircle className="h-12 w-12 text-white" />
         </motion.div>
-        <p className="mt-8 text-xs font-bold uppercase tracking-[0.3em] text-emerald-300">Payment successful · Registration confirmed</p>
-        <h1 className="mt-3 text-4xl font-black tracking-tight text-white sm:text-5xl">
-          You're in the <GradientText>Arena!</GradientText>
-        </h1>
-        <p className="mx-auto mt-4 max-w-xl text-white/60">
+        <p className="mt-8 text-xs font-bold uppercase tracking-[0.25em] text-emerald-600">Payment successful · Registration confirmed</p>
+        <div className="mt-3">
+          <PageTitle before="You're in the" highlight="Arena!" />
+        </div>
+        <p className="mx-auto mt-5 max-w-xl text-slate-600">
           A confirmation email with all the details has been sent to{" "}
-          <span className="font-semibold text-white">{registration.email}</span>.
+          <span className="font-semibold" style={{ color: C.navy }}>{registration.email}</span>.
         </p>
       </div>
 
       {/* Ticket */}
       <div className="relative mx-auto mt-12 max-w-4xl">
-        <div className="absolute -inset-1 rounded-[2.2rem] bg-gradient-to-r from-orange-500/40 via-rose-500/30 to-violet-500/40 blur-xl" />
-        <div className="relative grid overflow-hidden rounded-[2rem] border border-orange-400/30 bg-gradient-to-br from-[#1b100a] via-[#0f0b16] to-[#170a15] md:grid-cols-[1fr_11rem]">
+        <div
+          className="relative grid overflow-hidden rounded-[24px] bg-white shadow-[0_30px_60px_-30px_rgba(15,27,77,0.55)] md:grid-cols-[1fr_11rem]"
+          style={gradientBorder()}
+        >
           <div className="p-7 sm:p-9">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <p className="text-3xl font-black tracking-tight text-white">
-                  IQ ARENA <span className="text-orange-400">2027</span>
+                <p className="font-anton text-4xl uppercase leading-none" style={{ color: C.navy }}>
+                  IQ Arena <span style={{ color: C.orange }}>2027</span>
                 </p>
-                <p className="text-sm font-semibold text-white/55">Quiz Championship · Official Entry</p>
+                <p className="mt-1 text-sm font-medium text-slate-500">Quiz Championship · Official Entry</p>
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-300 ring-1 ring-emerald-400/40">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-700 ring-1 ring-emerald-200">
                 <ShieldCheck className="h-3.5 w-3.5" /> Confirmed
               </span>
             </div>
 
-            <div className="mt-7 grid gap-5 rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:grid-cols-2">
+            <div className="mt-7 grid gap-5 rounded-2xl p-5 sm:grid-cols-2" style={{ background: G.soft }}>
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/40">Participant</p>
-                <p className="mt-1 text-lg font-extrabold text-white">{registration.name}</p>
+                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500">Participant</p>
+                <p className="mt-1 text-lg font-bold" style={{ color: C.navy }}>{registration.name}</p>
               </div>
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/40">Registration no.</p>
-                <p className="mt-1 font-mono text-lg font-extrabold tracking-wider text-orange-300">
+                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500">Registration no.</p>
+                <p className="mt-1 font-mono text-lg font-bold tracking-wider" style={{ color: C.orange }}>
                   {registration.registrationNumber}
                 </p>
               </div>
@@ -361,51 +389,53 @@ const SuccessView = ({ registration }: { registration: Registration }) => {
             <dl className="mt-6 grid gap-x-6 gap-y-5 sm:grid-cols-2">
               {details.map((d) => (
                 <div key={d.label} className="flex gap-3">
-                  <d.icon className="mt-0.5 h-4 w-4 shrink-0 text-orange-300" />
+                  <d.icon className="mt-0.5 h-4 w-4 shrink-0" style={{ color: C.orange }} />
                   <div>
-                    <dt className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/40">{d.label}</dt>
-                    <dd className="mt-0.5 text-sm font-semibold text-white/90">{d.value}</dd>
+                    <dt className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500">{d.label}</dt>
+                    <dd className="mt-0.5 text-sm font-semibold" style={{ color: C.navy }}>{d.value}</dd>
                   </div>
                 </div>
               ))}
             </dl>
 
-            <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-white/15 pt-5 text-sm">
-              <div className="text-white/60">
-                Paid <span className="font-extrabold text-white">{formatINR(total)}</span>{" "}
-                <span className="text-white/40">
+            <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t-2 border-dashed border-slate-200 pt-5 text-sm">
+              <div className="text-slate-600">
+                Paid <span className="font-bold" style={{ color: C.navy }}>{formatINR(total)}</span>{" "}
+                <span className="text-slate-500">
                   ({formatINR(fee)} + {formatINR(platform)} platform fee)
                 </span>
               </div>
               {registration.paymentId && (
-                <div className="font-mono text-xs text-white/45">Payment ID: {registration.paymentId}</div>
+                <div className="font-mono text-xs text-slate-500">Payment ID: {registration.paymentId}</div>
               )}
             </div>
           </div>
 
           {/* Stub */}
-          <div className="relative flex flex-row items-center justify-center gap-4 border-t-2 border-dashed border-white/15 bg-gradient-to-b from-orange-500/15 to-rose-500/10 p-6 md:flex-col md:border-l-2 md:border-t-0">
-            <Trophy className="h-10 w-10 text-amber-300 drop-shadow-[0_0_20px_rgba(251,191,36,0.6)]" />
-            <p className="text-center text-xs font-black uppercase tracking-[0.35em] text-white/80">Admit one</p>
-            <p className="text-center font-mono text-xs font-bold text-orange-200">{registration.registrationNumber}</p>
+          <div
+            className="relative flex flex-row items-center justify-center gap-4 overflow-hidden border-t-2 border-dashed border-white/30 p-6 md:flex-col md:border-l-2 md:border-t-0"
+            style={{ background: G.navy }}
+          >
+            <Grain opacity={0.2} />
+            <Trophy className="relative h-10 w-10" style={{ color: C.yellow }} />
+            <p className="relative text-center font-anton text-lg uppercase tracking-[0.2em] text-white">Admit one</p>
+            <p className="relative text-center font-mono text-xs font-bold" style={{ color: C.yellow }}>{registration.registrationNumber}</p>
           </div>
         </div>
-        <div aria-hidden className="absolute -top-4 right-40 hidden h-8 w-8 rounded-full bg-[#07070d] md:block" />
-        <div aria-hidden className="absolute -bottom-4 right-40 hidden h-8 w-8 rounded-full bg-[#07070d] md:block" />
+        <div aria-hidden className="absolute -top-4 right-40 hidden h-8 w-8 rounded-full md:block" style={{ background: C.page }} />
+        <div aria-hidden className="absolute -bottom-4 right-40 hidden h-8 w-8 rounded-full md:block" style={{ background: C.page }} />
       </div>
 
-      <div className="mx-auto mt-10 max-w-4xl rounded-3xl border border-white/10 bg-white/[0.03] p-6 sm:p-8">
-        <h3 className="flex items-center gap-2 text-lg font-extrabold text-white">
-          <Sparkles className="h-5 w-5 text-orange-300" /> What happens next?
-        </h3>
-        <ol className="mt-4 grid gap-4 sm:grid-cols-3">
+      <div className="mx-auto mt-10 max-w-4xl rounded-[22px] p-6 sm:p-8" style={gradientBorder("#FFFDFB")}>
+        <Note>what happens next?</Note>
+        <ol className="mt-5 grid gap-4 sm:grid-cols-3">
           {[
             "Entries are screened and shortlisted candidates are invited to participate.",
             "Reporting time, venue address and entry details will be sent to your email.",
             "Carry a valid college or government photo ID and your registration number on 23 January 2027.",
           ].map((t, i) => (
-            <li key={t} className="flex gap-3 text-sm leading-relaxed text-white/65">
-              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-orange-500/15 text-xs font-black text-orange-200 ring-1 ring-orange-400/30">
+            <li key={t} className="flex gap-3 text-sm leading-relaxed text-slate-600">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full font-anton text-sm text-white" style={{ background: C.navy }}>
                 {i + 1}
               </span>
               {t}
@@ -417,13 +447,15 @@ const SuccessView = ({ registration }: { registration: Registration }) => {
       <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
         <Link
           to="/iq-arena"
-          className="inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-orange-500 via-amber-500 to-rose-500 px-8 py-3.5 font-extrabold text-white shadow-[0_10px_40px_-5px_rgba(249,115,22,0.6)] transition-transform hover:scale-[1.03]"
+          className="inline-flex items-center justify-center gap-2 rounded-full px-8 py-4 font-semibold text-white transition-transform hover:-translate-y-0.5"
+          style={{ background: G.button, boxShadow: "0 10px 30px -8px rgba(255,106,19,0.65)" }}
         >
           <Trophy className="h-5 w-5" /> Explore IQ Arena
         </Link>
         <Link
           to="/"
-          className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/[0.04] px-8 py-3.5 font-bold text-white transition-colors hover:bg-white/[0.08]"
+          className="inline-flex items-center justify-center gap-2 rounded-full border-2 bg-white px-8 py-4 font-semibold transition-colors hover:bg-slate-50"
+          style={{ borderColor: C.navy, color: C.navy }}
         >
           <Home className="h-5 w-5" /> Back to Home
         </Link>
@@ -642,16 +674,20 @@ const IqArenaRegister = () => {
   const busy = stage === "processing" || stage === "verifying";
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#07070d]">
+    <div className="min-h-screen overflow-x-clip font-poppins text-slate-900" style={{ background: C.page }}>
       <Header />
 
-      {/* text-white is scoped to <main> so the shared Header keeps its own colours */}
-      <main className="relative overflow-hidden pb-24 pt-32 text-white">
-        <ArenaBackground variant="subtle" />
+      <main className="relative overflow-hidden pb-24 pt-32">
+        {/* soft brand glow behind the heading */}
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[520px]">
+          <div className="absolute -left-40 top-10 h-96 w-96 rounded-full bg-[#FF6A13]/10 blur-3xl" />
+          <div className="absolute -right-40 top-0 h-96 w-96 rounded-full bg-[#2453E0]/10 blur-3xl" />
+        </div>
         <div className="container relative mx-auto max-w-6xl px-4">
           <Link
             to="/iq-arena"
-            className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-white/55 transition-colors hover:text-orange-300"
+            className="mb-8 inline-flex items-center gap-2 text-sm font-semibold transition-colors hover:text-[#FF6A13]"
+            style={{ color: C.navy }}
           >
             <ArrowLeft className="h-4 w-4" /> Back to IQ Arena 2027
           </Link>
@@ -664,7 +700,7 @@ const IqArenaRegister = () => {
 
           {stage === "loading" && (
             <div className="grid min-h-[50vh] place-items-center">
-              <Loader2 className="h-10 w-10 animate-spin text-orange-400" />
+              <Loader2 className="h-10 w-10 animate-spin" style={{ color: C.orange }} />
             </div>
           )}
 
@@ -674,18 +710,21 @@ const IqArenaRegister = () => {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mx-auto max-w-xl rounded-3xl border border-amber-400/30 bg-amber-500/[0.06] p-8 text-center"
+              className="mx-auto max-w-xl rounded-[22px] border-2 border-amber-300 bg-amber-50 p-8 text-center"
             >
-              <Clock className="mx-auto h-12 w-12 text-amber-300" />
-              <h1 className="mt-5 text-2xl font-black text-white">We're confirming your payment</h1>
-              <p className="mt-3 text-sm leading-relaxed text-white/65">
+              <Clock className="mx-auto h-12 w-12 text-amber-500" />
+              <h1 className="mt-5 font-anton text-3xl uppercase leading-none" style={{ color: C.navy }}>
+                We're confirming your payment
+              </h1>
+              <p className="mt-4 text-sm leading-relaxed text-slate-600">
                 Your payment was received by the gateway but confirmation is taking longer than usual. Please do not pay
                 again. You will receive a confirmation email as soon as it is verified. If you don't hear from us within a
-                few hours, write to <span className="font-semibold text-white">{IQ_ARENA.contactEmail}</span>.
+                few hours, write to <span className="font-semibold" style={{ color: C.navy }}>{IQ_ARENA.contactEmail}</span>.
               </p>
               <button
                 onClick={recheckStatus}
-                className="mt-7 inline-flex items-center gap-2 rounded-2xl bg-white px-6 py-3 font-bold text-black transition-transform hover:scale-[1.03]"
+                className="mt-7 inline-flex items-center gap-2 rounded-full px-6 py-3 font-semibold text-white transition-transform hover:-translate-y-0.5"
+                style={{ background: C.navy }}
               >
                 Check status again
               </button>
@@ -699,18 +738,18 @@ const IqArenaRegister = () => {
                 animate={{ opacity: 1, y: 0 }}
                 className="mb-10 text-center"
               >
-                <p className="text-xs font-bold uppercase tracking-[0.3em] text-orange-300">IQ Arena 2027 · Registration</p>
-                <h1 className="mt-3 text-4xl font-black tracking-tight sm:text-5xl">
-                  Claim your seat in the <GradientText>Arena</GradientText>
-                </h1>
-                <p className="mx-auto mt-4 max-w-2xl text-white/55">
+                <Note>iq arena 2027 · registration</Note>
+                <div className="mt-3">
+                  <PageTitle before="Claim your seat in the" highlight="Arena" />
+                </div>
+                <p className="mx-auto mt-5 max-w-2xl text-[15px] leading-relaxed text-slate-600 sm:text-base">
                   Fill in your details, confirm the declarations and pay securely. Your registration is confirmed only after
                   a successful payment.
                 </p>
               </motion.div>
 
               {fees.testMode && (
-                <div className="mx-auto mb-8 max-w-3xl rounded-2xl border-2 border-dashed border-yellow-400/70 bg-yellow-400/10 px-5 py-3 text-center text-sm font-bold text-yellow-200">
+                <div className="mx-auto mb-8 max-w-3xl rounded-2xl border-2 border-dashed border-amber-400 bg-amber-50 px-5 py-3 text-center text-sm font-bold text-amber-800">
                   TEST MODE: the server is charging {formatINR(fees.totalPayable)} instead of ₹159. Remove
                   IQ_ARENA_TEST_AMOUNT from backend/.env before going live.
                 </div>
@@ -745,7 +784,7 @@ const IqArenaRegister = () => {
                       </Field>
                       <Field id="mobile" label="Mobile number" error={errors.mobile}>
                         <div className="relative">
-                          <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-white/40">
+                          <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-500">
                             +91
                           </span>
                           <Input
@@ -783,9 +822,9 @@ const IqArenaRegister = () => {
                           <SelectTrigger id="state" className={selectTriggerClass}>
                             <SelectValue placeholder="Select your state" />
                           </SelectTrigger>
-                          <SelectContent className="max-h-72 border-white/10 bg-[#12121c] text-white">
+                          <SelectContent className={selectContentClass}>
                             {INDIAN_STATES.map((s) => (
-                              <SelectItem key={s} value={s} className="focus:bg-orange-500/20 focus:text-white">
+                              <SelectItem key={s} value={s} className={selectItemClass}>
                                 {s}
                               </SelectItem>
                             ))}
@@ -812,9 +851,9 @@ const IqArenaRegister = () => {
                           <SelectTrigger id="graduationYear" className={selectTriggerClass}>
                             <SelectValue placeholder="Select year" />
                           </SelectTrigger>
-                          <SelectContent className="max-h-72 border-white/10 bg-[#12121c] text-white">
+                          <SelectContent className={selectContentClass}>
                             {GRADUATION_YEAR_OPTIONS.map((y) => (
-                              <SelectItem key={y} value={y} className="focus:bg-orange-500/20 focus:text-white">
+                              <SelectItem key={y} value={y} className={selectItemClass}>
                                 {y}
                               </SelectItem>
                             ))}
@@ -921,52 +960,52 @@ const IqArenaRegister = () => {
                       <div id="field-offlineEventAccepted" className="scroll-mt-32">
                         <label
                           htmlFor="offlineEventAccepted"
-                          className={`flex cursor-pointer gap-4 rounded-2xl border p-5 transition-colors ${
+                          className={`flex cursor-pointer gap-4 rounded-2xl border-2 p-5 transition-colors ${
                             form.offlineEventAccepted
-                              ? "border-orange-400/50 bg-orange-500/[0.08]"
+                              ? "border-[#FF6A13] bg-orange-50"
                               : errors.offlineEventAccepted
-                                ? "border-rose-500/50 bg-rose-500/[0.04]"
-                                : "border-white/10 bg-white/[0.02] hover:border-white/20"
+                                ? "border-rose-300 bg-rose-50"
+                                : "border-slate-200 bg-white hover:border-slate-300"
                           }`}
                         >
                           <Checkbox
                             id="offlineEventAccepted"
                             checked={form.offlineEventAccepted}
                             onCheckedChange={(c) => update("offlineEventAccepted", c === true)}
-                            className="mt-0.5 h-5 w-5 rounded-md border-white/30 data-[state=checked]:border-orange-500 data-[state=checked]:bg-orange-500"
+                            className="mt-0.5 h-5 w-5 rounded-md border-slate-400 data-[state=checked]:border-[#FF6A13] data-[state=checked]:bg-[#FF6A13] data-[state=checked]:text-white"
                           />
-                          <span className="text-sm leading-relaxed text-white/80">
-                            <span className="mb-1 flex items-center gap-2 font-bold text-white">
-                              <MapPin className="h-4 w-4 text-orange-300" /> This is an OFFLINE event
+                          <span className="text-sm leading-relaxed text-slate-600">
+                            <span className="mb-1 flex items-center gap-2 font-bold" style={{ color: C.navy }}>
+                              <MapPin className="h-4 w-4" style={{ color: C.orange }} /> This is an OFFLINE event
                             </span>
                             I understand that IQ Arena 2027 will be held in person on {IQ_ARENA.eventDateLabel} at{" "}
                             {IQ_ARENA.venue} ({IQ_ARENA.region}), and I will attend the event physically.
                           </span>
                         </label>
                         {errors.offlineEventAccepted && (
-                          <p className="mt-1.5 text-xs font-medium text-rose-400">{errors.offlineEventAccepted}</p>
+                          <p className="mt-1.5 text-xs font-medium text-rose-600">{errors.offlineEventAccepted}</p>
                         )}
                       </div>
 
                       <div id="field-termsAccepted" className="scroll-mt-32">
                         <div
-                          className={`flex gap-4 rounded-2xl border p-5 transition-colors ${
+                          className={`flex gap-4 rounded-2xl border-2 p-5 transition-colors ${
                             form.termsAccepted
-                              ? "border-orange-400/50 bg-orange-500/[0.08]"
+                              ? "border-[#FF6A13] bg-orange-50"
                               : errors.termsAccepted
-                                ? "border-rose-500/50 bg-rose-500/[0.04]"
-                                : "border-white/10 bg-white/[0.02] hover:border-white/20"
+                                ? "border-rose-300 bg-rose-50"
+                                : "border-slate-200 bg-white hover:border-slate-300"
                           }`}
                         >
                           <Checkbox
                             id="termsAccepted"
                             checked={form.termsAccepted}
                             onCheckedChange={(c) => update("termsAccepted", c === true)}
-                            className="mt-0.5 h-5 w-5 rounded-md border-white/30 data-[state=checked]:border-orange-500 data-[state=checked]:bg-orange-500"
+                            className="mt-0.5 h-5 w-5 rounded-md border-slate-400 data-[state=checked]:border-[#FF6A13] data-[state=checked]:bg-[#FF6A13] data-[state=checked]:text-white"
                           />
-                          <div className="text-sm leading-relaxed text-white/80">
-                            <label htmlFor="termsAccepted" className="mb-1 flex cursor-pointer items-center gap-2 font-bold text-white">
-                              <ShieldCheck className="h-4 w-4 text-orange-300" /> Terms & Conditions
+                          <div className="text-sm leading-relaxed text-slate-600">
+                            <label htmlFor="termsAccepted" className="mb-1 flex cursor-pointer items-center gap-2 font-bold" style={{ color: C.navy }}>
+                              <ShieldCheck className="h-4 w-4" style={{ color: C.orange }} /> Terms & Conditions
                             </label>
                             <label htmlFor="termsAccepted" className="cursor-pointer">
                               I have read and accept the{" "}
@@ -974,7 +1013,8 @@ const IqArenaRegister = () => {
                             <button
                               type="button"
                               onClick={() => setTermsOpen(true)}
-                              className="font-semibold text-orange-300 underline underline-offset-4 hover:text-orange-200"
+                              className="font-semibold underline underline-offset-4 hover:text-[#FF6A13]"
+                              style={{ color: C.royal }}
                             >
                               IQ Arena 2027 Terms & Conditions
                             </button>
@@ -982,7 +1022,7 @@ const IqArenaRegister = () => {
                           </div>
                         </div>
                         {errors.termsAccepted && (
-                          <p className="mt-1.5 text-xs font-medium text-rose-400">{errors.termsAccepted}</p>
+                          <p className="mt-1.5 text-xs font-medium text-rose-600">{errors.termsAccepted}</p>
                         )}
                       </div>
                     </div>
@@ -991,14 +1031,15 @@ const IqArenaRegister = () => {
                   <button
                     type="submit"
                     disabled={busy || !form.offlineEventAccepted || !form.termsAccepted}
-                    className="group relative flex w-full items-center justify-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-r from-orange-500 via-amber-500 to-rose-500 py-5 text-lg font-extrabold text-white shadow-[0_10px_40px_-5px_rgba(249,115,22,0.6)] transition-all hover:scale-[1.01] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:scale-100"
+                    className="group relative flex w-full items-center justify-center gap-3 overflow-hidden rounded-full py-5 text-lg font-semibold text-white transition-transform hover:-translate-y-0.5 focus:outline-none focus-visible:ring-4 focus-visible:ring-orange-300 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0"
+                    style={{ background: G.button, boxShadow: "0 10px 30px -8px rgba(255,106,19,0.65), 0 0 0 1px rgba(255,255,255,0.15) inset" }}
                   >
-                    <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-                    {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Lock className="h-5 w-5" />}
-                    {busy ? "Please wait…" : `Proceed to Pay ${formatINR(fees.totalPayable)}`}
+                    <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/40 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+                    {busy ? <Loader2 className="relative h-5 w-5 animate-spin" /> : <Lock className="relative h-5 w-5" />}
+                    <span className="relative">{busy ? "Please wait…" : `Proceed to Pay ${formatINR(fees.totalPayable)}`}</span>
                   </button>
                   {(!form.offlineEventAccepted || !form.termsAccepted) && (
-                    <p className="text-center text-xs text-white/40">
+                    <p className="text-center text-xs text-slate-500">
                       Tick both declarations above to enable payment.
                     </p>
                   )}
@@ -1011,74 +1052,92 @@ const IqArenaRegister = () => {
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.2 }}
-                      className="relative overflow-hidden rounded-3xl border border-orange-400/30 bg-gradient-to-br from-[#1b100a] via-[#0f0b16] to-[#170a15] p-6 shadow-[0_0_60px_-20px_rgba(249,115,22,0.5)]"
+                      className="relative overflow-hidden rounded-[22px] p-6 text-white shadow-[0_30px_60px_-30px_rgba(15,27,77,0.8)]"
+                      style={{ background: G.navy }}
                     >
-                      <div aria-hidden className="absolute -right-16 -top-16 h-44 w-44 rounded-full bg-orange-500/25 blur-3xl" />
+                      <Grain opacity={0.18} />
                       <div className="relative">
                         <div className="flex items-center gap-3">
-                          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-amber-300 to-orange-600 shadow-lg">
-                            <Trophy className="h-6 w-6 text-black/70" />
+                          <div className="grid h-12 w-12 place-items-center rounded-2xl" style={{ background: C.yellow }}>
+                            <Trophy className="h-6 w-6" style={{ color: C.navy }} />
                           </div>
                           <div>
-                            <p className="text-lg font-black leading-tight">IQ Arena 2027</p>
-                            <p className="text-xs text-white/50">Quiz Championship</p>
+                            <p className="font-anton text-2xl uppercase leading-none">
+                              IQ Arena <span style={{ color: C.yellow }}>2027</span>
+                            </p>
+                            <p className="mt-1 text-xs text-white/65">The Ultimate Quiz Championship</p>
                           </div>
                         </div>
 
                         <ul className="mt-6 space-y-3 text-sm">
-                          <li className="flex gap-3 text-white/75">
-                            <CalendarDays className="h-4 w-4 shrink-0 text-orange-300" />
+                          <li className="flex gap-3 text-white/85">
+                            <CalendarDays className="h-4 w-4 shrink-0" style={{ color: C.yellow }} />
                             {IQ_ARENA.eventDay}, {IQ_ARENA.eventDateLabel}
                           </li>
-                          <li className="flex gap-3 text-white/75">
-                            <MapPin className="h-4 w-4 shrink-0 text-orange-300" />
+                          <li className="flex gap-3 text-white/85">
+                            <MapPin className="h-4 w-4 shrink-0" style={{ color: C.yellow }} />
                             {IQ_ARENA.venue} ({IQ_ARENA.region})
                           </li>
-                          <li className="flex gap-3 text-white/75">
-                            <BookOpen className="h-4 w-4 shrink-0 text-orange-300" />
+                          <li className="flex gap-3 text-white/85">
+                            <BookOpen className="h-4 w-4 shrink-0" style={{ color: C.yellow }} />
                             5 rounds · Offline event
                           </li>
                         </ul>
 
-                        <div className="mt-6 space-y-2.5 rounded-2xl border border-white/10 bg-black/30 p-4 text-sm">
-                          <div className="flex justify-between text-white/65">
+                        {/* Fee ticket */}
+                        <div className="relative mt-6 rounded-2xl bg-white p-5 text-sm text-slate-600">
+                          <div className="flex justify-between">
                             <span>Registration fee</span>
-                            <span>{formatINR(fees.registrationFee)}</span>
+                            <span className="font-semibold" style={{ color: C.navy }}>{formatINR(fees.registrationFee)}</span>
                           </div>
-                          <div className="flex justify-between text-white/65">
+                          <div className="mt-2.5 flex justify-between">
                             <span>Platform fee</span>
-                            <span>{formatINR(fees.platformCharge)}</span>
+                            <span className="font-semibold" style={{ color: C.navy }}>{formatINR(fees.platformCharge)}</span>
                           </div>
-                          <div className="flex items-baseline justify-between border-t border-white/10 pt-3">
-                            <span className="font-bold text-white">Total payable</span>
-                            <span className="text-2xl font-black text-white">{formatINR(fees.totalPayable)}</span>
+                          <div className="relative -mx-5 my-4 border-t-2 border-dashed border-slate-200">
+                            <span aria-hidden className="absolute -left-3 -top-3 h-6 w-6 rounded-full" style={{ background: "#16287A" }} />
+                            <span aria-hidden className="absolute -right-3 -top-3 h-6 w-6 rounded-full" style={{ background: "#1E3AA8" }} />
+                          </div>
+                          <div className="flex items-end justify-between">
+                            <span className="font-semibold" style={{ color: C.navy }}>Total payable</span>
+                            <span className="font-anton text-4xl leading-none" style={{ color: C.navy }}>{formatINR(fees.totalPayable)}</span>
                           </div>
                         </div>
 
-                        <p className="mb-3 mt-6 text-center text-[11px] font-bold uppercase tracking-[0.25em] text-white/45">
-                          The Arena opens in
+                        <p className="mb-3 mt-6 text-center font-caveat text-xl font-bold" style={{ color: C.yellow }}>
+                          the arena opens in
                         </p>
                         <Countdown size="sm" />
                       </div>
                     </motion.div>
 
-                    <div className="space-y-3 rounded-3xl border border-white/10 bg-white/[0.03] p-5 text-sm">
+                    <div className="space-y-3 rounded-[22px] p-5 text-sm" style={gradientBorder()}>
                       {[
                         { icon: ShieldCheck, text: "100% secure payment via Razorpay" },
                         { icon: Mail, text: "Instant confirmation email after payment" },
                         { icon: User, text: "One registration per participant" },
                       ].map((t) => (
-                        <div key={t.text} className="flex items-center gap-3 text-white/65">
-                          <t.icon className="h-4 w-4 shrink-0 text-emerald-300" />
+                        <div key={t.text} className="flex items-center gap-3 text-slate-600">
+                          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-emerald-50">
+                            <t.icon className="h-4 w-4 text-emerald-600" />
+                          </span>
                           {t.text}
                         </div>
                       ))}
                     </div>
 
-                    <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-5 text-xs leading-relaxed text-white/50">
-                      Presented by <span className="font-bold text-white/80">{IQ_ARENA.organizer}</span> · In association
-                      with <span className="font-bold text-white/80">{IQ_ARENA.collaborationPartner}</span> · Event partner{" "}
-                      <span className="font-bold text-white/80">{IQ_ARENA.eventPartner}</span>
+                    <div className="rounded-[22px] bg-white p-5 shadow-sm ring-1 ring-slate-200">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.2em]" style={{ color: C.orange }}>Presented by</p>
+                      <div className="mt-3 flex items-center gap-3">
+                        <img src="/iq-arena/educate-me-logo.webp" alt={IQ_ARENA.organizer} className="h-10 w-auto object-contain" />
+                        <span className="font-anton text-lg" style={{ color: C.orange }}>×</span>
+                        <img src="/iq-arena/career-critics-logo.webp" alt={IQ_ARENA.collaborationPartner} className="h-10 w-auto object-contain" />
+                      </div>
+                      <p className="mt-3 text-xs leading-relaxed text-slate-500">
+                        <span className="font-semibold" style={{ color: C.navy }}>{IQ_ARENA.organizer}</span> · In association
+                        with <span className="font-semibold" style={{ color: C.navy }}>{IQ_ARENA.collaborationPartner}</span> · Event
+                        partner <span className="font-semibold" style={{ color: C.navy }}>{IQ_ARENA.eventPartner}</span>
+                      </p>
                     </div>
                   </div>
                 </aside>
@@ -1095,14 +1154,14 @@ const IqArenaRegister = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[60] grid place-items-center bg-black/70 backdrop-blur-sm"
+            className="fixed inset-0 z-[60] grid place-items-center bg-[#0F1B4D]/60 backdrop-blur-sm"
           >
-            <div className="rounded-3xl border border-white/10 bg-[#0d0d17] px-10 py-8 text-center shadow-2xl">
-              <Loader2 className="mx-auto h-10 w-10 animate-spin text-orange-400" />
-              <p className="mt-4 font-bold text-white">
+            <div className="rounded-[22px] bg-white px-10 py-8 text-center shadow-2xl">
+              <Loader2 className="mx-auto h-10 w-10 animate-spin" style={{ color: C.orange }} />
+              <p className="mt-4 font-semibold" style={{ color: C.navy }}>
                 {stage === "verifying" ? "Confirming your payment…" : "Opening secure payment…"}
               </p>
-              <p className="mt-1 text-sm text-white/50">Please don't close or refresh this page.</p>
+              <p className="mt-1 text-sm text-slate-500">Please don't close or refresh this page.</p>
             </div>
           </motion.div>
         )}
@@ -1110,21 +1169,25 @@ const IqArenaRegister = () => {
 
       {/* Terms dialog */}
       <Dialog open={termsOpen} onOpenChange={setTermsOpen}>
-        <DialogContent className="max-h-[85vh] max-w-3xl overflow-y-auto border-white/10 bg-[#0d0d17] text-white">
+        <DialogContent className="max-h-[85vh] max-w-3xl overflow-y-auto border-slate-200 bg-white font-poppins">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-black text-white">IQ Arena 2027 — Terms & Conditions</DialogTitle>
-            <DialogDescription className="text-white/50">
+            <DialogTitle className="font-anton text-3xl font-normal uppercase leading-none" style={{ color: C.navy }}>
+              IQ Arena 2027 — Terms & Conditions
+            </DialogTitle>
+            <DialogDescription className="text-slate-500">
               Please read carefully before completing your registration.
             </DialogDescription>
           </DialogHeader>
-          <div className="mt-2">
+          {/* The shared terms component is styled for a dark card, same as the /iq-arena/terms page. */}
+          <div className="mt-2 rounded-2xl p-5 text-white sm:p-7" style={{ background: C.navy }}>
             <IqArenaTerms />
           </div>
-          <div className="sticky bottom-0 -mx-6 -mb-6 mt-4 flex justify-end gap-3 border-t border-white/10 bg-[#0d0d17] px-6 py-4">
+          <div className="sticky bottom-0 -mx-6 -mb-6 mt-4 flex justify-end gap-3 border-t border-slate-200 bg-white px-6 py-4">
             <button
               type="button"
               onClick={() => setTermsOpen(false)}
-              className="rounded-xl border border-white/15 px-5 py-2.5 text-sm font-bold text-white/80 hover:bg-white/5"
+              className="rounded-full border-2 px-5 py-2.5 text-sm font-semibold hover:bg-slate-50"
+              style={{ borderColor: C.navy, color: C.navy }}
             >
               Close
             </button>
@@ -1134,7 +1197,8 @@ const IqArenaRegister = () => {
                 update("termsAccepted", true);
                 setTermsOpen(false);
               }}
-              className="rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 px-5 py-2.5 text-sm font-extrabold text-white"
+              className="rounded-full px-5 py-2.5 text-sm font-semibold text-white"
+              style={{ background: G.button }}
             >
               I Accept
             </button>

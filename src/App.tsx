@@ -26,6 +26,7 @@ import PrivacyPolicy from "./pages/PrivacyPolicy";
 import AdsLandingPage from "./pages/AdsLandingPage";
 import IqArena from "./pages/IqArena";
 import IqArenaRegister from "./pages/IqArenaRegister";
+import IqArenaTermsPage from "./pages/IqArenaTermsPage";
 
 const queryClient = new QueryClient();
 
@@ -81,6 +82,7 @@ const App = () => (
           <Route path="/iq-arena" element={<IqArena />} />
           {/* Register page handles its own login redirect so users return here after signing in */}
           <Route path="/iq-arena/register" element={<IqArenaRegister />} />
+          <Route path="/iq-arena/terms" element={<IqArenaTermsPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

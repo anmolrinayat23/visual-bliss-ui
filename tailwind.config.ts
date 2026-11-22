@@ -13,6 +13,12 @@ export default {
       },
     },
     extend: {
+      fontFamily: {
+        // IQ Arena page (v2 design)
+        anton: ["Anton", "Impact", "sans-serif"],
+        caveat: ["Caveat", "cursive"],
+        poppins: ["Poppins", "system-ui", "sans-serif"],
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
