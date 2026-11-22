@@ -13,6 +13,7 @@ import { isAxiosError } from "axios";
 import api from "@/lib/api";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import IqArenaReviews from "@/components/iq-arena/IqArenaReviews";
 import {
   AUTH_REDIRECT_PATH, FAQS, IQ_ARENA, PERKS_V2, PRIZE_FACTS, REGISTER_PATH, ROUND_TABS, TERMS_PATH, TICKER, V2, VIBE_V2,
   formatINR,
@@ -282,31 +283,29 @@ const Hero = ({
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
           {/* Poster */}
           <motion.div {...rise(reduce, 0)} className="lg:col-span-7">
+            {/* Presented by + hosted by: logo box on the left (same width in both rows), text on the right */}
             <div
-              className="mb-5 inline-flex items-center gap-3 rounded-2xl py-2 pl-2 pr-4 sm:gap-4 sm:pr-5"
-              style={{ ...gradientBorder(), border: "2px solid transparent", boxShadow: "0 14px 34px -16px rgba(255,106,19,0.55)" }}
+              className="mb-5 inline-grid max-w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2.5 rounded-xl p-1.5 pr-3 sm:gap-x-3 sm:pr-4"
+              style={{ ...gradientBorder(), border: "2px solid transparent", boxShadow: "0 10px 24px -14px rgba(255,106,19,0.5)" }}
             >
-              <div className="flex items-center gap-1.5 rounded-xl bg-white px-2 py-1 ring-1 ring-slate-100 sm:gap-2">
-                <img src="/iq-arena/educate-me-logo.webp" alt="Educate Me" className="h-8 w-auto object-contain sm:h-11" />
-                <span className="font-anton text-lg leading-none sm:text-xl" style={{ color: C.orange }}>×</span>
-                <img src="/iq-arena/career-critics-logo.webp" alt="Career Critics" className="h-8 w-auto object-contain sm:h-11" />
+              <div className="flex h-9 w-[78px] items-center justify-center gap-1 rounded-lg bg-white ring-1 ring-slate-100 sm:h-10 sm:w-[88px]">
+                <img src="/iq-arena/educate-me-logo.webp" alt="Educate Me" className="h-6 w-auto object-contain sm:h-7" />
+                <span className="font-anton text-sm leading-none" style={{ color: C.orange }}>×</span>
+                <img src="/iq-arena/career-critics-logo.webp" alt="Career Critics" className="h-6 w-auto object-contain sm:h-7" />
               </div>
-              <div className="leading-tight">
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] sm:text-[11px]" style={{ color: C.orange }}>
-                  Presented by
+              <div className="min-w-0 leading-tight">
+                <p className="text-[9px] font-bold uppercase tracking-[0.18em] sm:text-[10px]" style={{ color: C.orange }}>Presented by</p>
+                <p className="text-xs font-bold sm:text-sm" style={{ color: C.navy }}>
+                  {IQ_ARENA.organizer} <span className="font-medium text-slate-400">×</span> {IQ_ARENA.collaborationPartner}
                 </p>
-                <p className="text-[13px] font-bold sm:text-base" style={{ color: C.navy }}>
-                  <span className="whitespace-nowrap">{IQ_ARENA.organizer}</span>{" "}
-                  <span className="font-medium text-slate-400">×</span>{" "}
-                  <span className="whitespace-nowrap">{IQ_ARENA.collaborationPartner}</span>
-                </p>
-                <div className="mt-1.5 flex items-center gap-2 border-t border-slate-200 pt-1.5">
-                  <img src="/iq-arena/sparsh-logo.webp" alt="Sparsh Global Business School" className="h-5 w-auto object-contain sm:h-6" />
-                  <p className="text-[11px] font-semibold sm:text-[13px]" style={{ color: C.navy }}>
-                    <span className="font-bold uppercase tracking-[0.12em]" style={{ color: C.orange }}>Hosted by</span>{" "}
-                    <span className="whitespace-nowrap">{IQ_ARENA.venue}</span>
-                  </p>
-                </div>
+              </div>
+              <div className="col-span-2 my-1.5 h-px bg-slate-200" />
+              <div className="flex h-9 w-[78px] items-center justify-center rounded-lg bg-white px-1.5 ring-1 ring-slate-100 sm:h-10 sm:w-[88px]">
+                <img src="/iq-arena/sparsh-logo.webp" alt="Sparsh Global Business School" className="max-h-6 w-auto max-w-full object-contain sm:max-h-7" />
+              </div>
+              <div className="min-w-0 leading-tight">
+                <p className="text-[9px] font-bold uppercase tracking-[0.18em] sm:text-[10px]" style={{ color: C.orange }}>Hosted by</p>
+                <p className="text-xs font-bold sm:text-sm" style={{ color: C.navy }}>{IQ_ARENA.venue}</p>
               </div>
             </div>
             <div className="relative pr-6 sm:pr-10">
@@ -889,6 +888,8 @@ const IqArena = () => {
           </div>
         </section>
 
+        {/* 7. Google reviews of Educate Me (same data as the homepage) */}
+        <IqArenaReviews />
         {/* 8. Get in the Arena */}
         <section id="register" ref={finalRef} className="scroll-mt-40 pb-16 pt-6 sm:pb-24">
           <div className="container mx-auto px-4">

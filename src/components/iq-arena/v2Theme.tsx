@@ -38,3 +38,19 @@ export const Note = ({ children, className = "" }: { children: ReactNode; classN
     {children}
   </p>
 );
+
+/** Jagged top and bottom edges, like torn paper. Deterministic for a given seed. */
+export const tornClip = (seed: number, depth = 2.6, steps = 34) => {
+  const r = (i: number) => {
+    const x = Math.sin(seed * 97.13 + i * 12.9898) * 43758.5453;
+    return x - Math.floor(x);
+  };
+  const top: string[] = [];
+  const bottom: string[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const x = (i / steps) * 100;
+    top.push(`${x.toFixed(2)}% ${(r(i) * depth).toFixed(2)}%`);
+    bottom.push(`${(100 - x).toFixed(2)}% ${(100 - r(i + 500) * depth).toFixed(2)}%`);
+  }
+  return `polygon(${[...top, ...bottom].join(", ")})`;
+};

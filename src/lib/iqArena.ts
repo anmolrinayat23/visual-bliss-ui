@@ -280,8 +280,8 @@ export const V2 = {
     // (IQ-Arena-Banners-with-Sponsor-Logos). `ratio` is the mobile and desktop image shape.
     freeMerch: { desktop: "/iq-arena/banner-prize-pop-desktop.webp", mobile: "/iq-arena/banner-prize-pop-mobile.webp", ratio: "aspect-[750/1000] md:aspect-[1920/800]", alt: "IQ Arena 2027 by Educate Me, Career Critics and Sparsh Global Business School. ₹90,000 in cash prizes: ₹50,000, ₹30,000 and ₹10,000. Entry ₹149. Register now." },
     seats: { desktop: "/iq-arena/banner-torn-poster-desktop.webp", mobile: "/iq-arena/banner-torn-poster-mobile.webp", ratio: "aspect-[750/1000] md:aspect-[1920/800]", alt: "Educate Me, Career Critics and Sparsh Global Business School present IQ Arena 2027, the ultimate quiz championship. 23 January 2027, Sparsh Business School, Noida. Register now for ₹149." },
-    // No sponsor-logo version of this one exists yet, so it stays the banner from the PDF.
-    nextChampion: { desktop: "/iq-arena/banner-next-champion-desktop.jpg", mobile: "/iq-arena/banner-next-champion-mobile.jpg", ratio: "aspect-[750/420] md:aspect-[1400/262]", alt: "Are you the next champion? ₹50,000 for the winner. Register for ₹149." },
+    // No sponsor-logo version of this one exists yet. Banner from the PDF, sharpened with Real-ESRGAN.
+    nextChampion: { desktop: "/iq-arena/banner-next-champion-desktop.webp", mobile: "/iq-arena/banner-next-champion-mobile.webp", ratio: "aspect-[750/420] md:aspect-[1400/262]", alt: "Are you the next champion? ₹50,000 for the winner. Register for ₹149." },
   },
 } as const;
 
