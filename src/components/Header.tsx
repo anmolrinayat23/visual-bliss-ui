@@ -1,187 +1,156 @@
-"use client";
+import { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { Menu, Phone, UserRound, X } from "lucide-react";
+import "./Header.css";
 
-import Footer from "@/components/Footer";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Menu, X, User  ,Phone} from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
-import { useState, useEffect } from "react";
+const navItems = [
+  { label: "Home", href: "/" },
+  { label: "Services", href: "/services" },
+  { label: "Courses", href: "/courses" },
+  { label: "Universities", href: "/universities" },
+  { label: "EM-MAT", href: "/em-mat" },
+  { label: "IQ Arena", href: "/iq-arena", highlight: true },
+  { label: "Book-Session", href: "/session" },
+  { label: "Explore", href: "/explore" },
+  { label: "About Us", href: "/about" },
+];
 
-const Header = () => {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState(false); 
-  const navigate = useNavigate();
+type HeaderProps = {
+  /** Keep the approved Home treatment: transparent over the hero, solid after scrolling. */
+  transparentOnHome?: boolean;
+};
+
+const Header = ({ transparentOnHome = false }: HeaderProps) => {
+  const location = useLocation();
+  const isHome = transparentOnHome && location.pathname === "/";
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [solid, setSolid] = useState(!isHome);
+  const accountPath = isLoggedIn ? "/accountpage" : "/Auth";
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    setIsLoggedIn(!!token); 
-  }, []);
+    setIsLoggedIn(Boolean(localStorage.getItem("token")));
+  }, [location.pathname]);
 
-  const navItems = [
-    { label: "Home", href: "/" },
-    { label: "Services", href: "/services" },
-    { label: "Courses", href: "/courses" },
-    { label: "Universities", href: "/universities" },
-    { label: "EM-MAT", href: "/em-mat" },
-    { label: "IQ Arena", href: "/iq-arena", highlight: true },
-    { label: "Book-Session", href: "/session" },
-    { label: "Explore", href: "/explore" },
-    { label: "About Us", href: "/about" },
-  ];
+  useEffect(() => {
+    if (!isHome) {
+      setSolid(true);
+      return;
+    }
 
-  const toggleMobileMenu = () => setIsMobileMenuOpen(!isMobileMenuOpen);
-  const closeMobileMenu = () => setIsMobileMenuOpen(false);
+    const onScroll = () => setSolid(window.scrollY > 40);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [isHome]);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [menuOpen]);
+
+  const isActive = (href: string) => href === "/"
+    ? location.pathname === "/"
+    : location.pathname === href || location.pathname.startsWith(`${href}/`);
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-background/95 border-b backdrop-blur-sm">
-      <div className="container mx-auto px-3 sm:px-4 py-3">
-        <div className="flex items-center justify-between">
-          
-          {/* Logo */}
-          <Link
-            to="/"
-            className="flex items-center gap-2 group flex-shrink-0"
-            onClick={closeMobileMenu}
-          >
-            <img
-              src="/logo.png"
-              alt="Educate Me Logo"
-              className="w-16 h-16 rounded-full object-cover transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6"
-            />
-            <span className="text-lg font-bold text-foreground">
-              Educate Me
-            </span>
+    <>
+      <header className={`em-site-header${isHome ? " em-home-header" : ""}${solid ? " is-solid" : ""}`}>
+        <div className="em-header-inner">
+          <Link to="/" className="em-brand" aria-label="Educate Me home">
+            <img src="/home-design/logo.png" alt="" />
+            <span>Educate Me</span>
           </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center">
-            <div className="flex items-center gap-2">
-              {navItems.map((item) =>
-                item.highlight ? (
-                  <Link
-                    key={item.label}
-                    to={item.href}
-                    className="relative text-md font-extrabold px-2 py-1 rounded-md hover:bg-primary/5 transition-all bg-gradient-to-r from-orange-500 via-amber-500 to-rose-500 bg-clip-text text-transparent"
-                  >
-                    {item.label}
-                    <span className="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
-                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-orange-400 opacity-75" />
-                      <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-orange-500" />
-                    </span>
-                  </Link>
-                ) : (
-                  <Link
-                    key={item.label}
-                    to={item.href}
-                    className="relative text-md font-semibold text-foreground hover:text-primary transition-all px-2 py-1 rounded-md hover:bg-primary/5"
-                  >
-                    {item.label}
-                  </Link>
-                )
-              )}
-            </div>
+          <nav className="em-desktop-nav" aria-label="Main navigation">
+            {navItems.map((item) => (
+              <Link
+                key={item.label}
+                to={item.href}
+                className={`${item.highlight ? "em-iq-link" : ""}${isActive(item.href) ? " is-active" : ""}`}
+              >
+                {item.label}
+                {item.highlight && <span className="em-nav-dot" aria-label="New" />}
+              </Link>
+            ))}
           </nav>
 
-          {/* Desktop Right Side */}
-          <div className="hidden md:flex flex-shrink-0 ml-4 gap-3 items-center">
-
-            {/* Book Counselling */}
-             <a 
-              href="tel:+917974163158" 
-              className="flex items-center gap-2 px-4 py-2 rounded-md bg-primary/100 text-primary hover:bg-primary/20 transition-all duration-300 group"
-            >
-              <Phone className="h-6 w-4 group-hover:scale-110 text-white transition-transform" />
-              <span className="font-semibold text-white text-sm">7974163158</span>
+          <div className="em-header-actions">
+            <a className="em-phone-link" href="tel:+917974163158" aria-label="Call Educate Me at 79741 63158">
+              <Phone aria-hidden="true" />
+              <span>79741 63158</span>
             </a>
-
-            {/* LOGIN / PROFILE ICON */}
-            {!isLoggedIn ? (
-              <Button size="sm" className="hover:scale-105 transition-all py-6 shadow-lg hover:shadow-xl">
-                <Link to="/Auth">Login</Link>
-              </Button>
-            ) : (
-              <button
-                onClick={() => navigate("/accountpage")}
-                className="p-3 rounded-full bg-primary text-white ml-5 hover:bg-primary/80 transition-all"
-              >
-                <User className="h-6 w-6" />
-              </button>
-            )}
-
+            <Link className="em-account-link" to={accountPath}>
+              {isLoggedIn ? <><UserRound aria-hidden="true" /><span>My account</span></> : <span>Student login</span>}
+            </Link>
+            <button
+              className="em-menu-button"
+              type="button"
+              aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+              aria-controls="em-mobile-navigation"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+            </button>
           </div>
-
-          {/* Mobile Menu Button */}
-          <button
-            className="md:hidden p-2 rounded-md hover:bg-muted"
-            onClick={toggleMobileMenu}
-          >
-            {isMobileMenuOpen ? <X /> : <Menu />}
-          </button>
         </div>
+      </header>
 
-        {/* Mobile Navigation */}
-     {/* Mobile Navigation */}
-<div
-  className={`
-    md:hidden fixed left-0 right-0 bg-background border-t 
-    transition-all duration-300 overflow-hidden
-    ${isMobileMenuOpen ? "top-[72px] max-h-[70vh] opacity-100" : "top-0 max-h-0 opacity-0"}
-  `}
->
-  <nav className="flex flex-col p-4">
-    {navItems.map((item) => (
-      <Link
-        key={item.label}
-        to={item.href}
-        onClick={closeMobileMenu}
-        className="text-base font-semibold py-3 border-b flex items-center gap-2"
-      >
-        {item.label}
-        {item.highlight && (
-          <span className="rounded-full bg-gradient-to-r from-orange-500 to-rose-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-            New
-          </span>
-        )}
-      </Link>
-    ))}
-
-    <a 
-      href="tel:917974163158" 
-      className="flex items-center gap-2 px-4 py-2 rounded-md bg-primary/10 text-primary hover:bg-primary/20 transition-all duration-300 group"
-    >
-      <Phone className="h-4 w-4 group-hover:scale-110 transition-transform" />
-      <span className="font-semibold text-sm">7974163158</span>
-    </a>
-
-    {!isLoggedIn ? (
-      <Button
-        size="lg"
-        className="w-full mt-3"
-        onClick={() => {
-          navigate("/Auth");
-          closeMobileMenu();
-        }}
-      >
-        Login
-      </Button>
-    ) : (
-      <Button
-        size="lg"
-        className="w-full mt-3 flex gap-3 items-center"
-        onClick={() => {
-          navigate("/accountpage");
-          closeMobileMenu();
-        }}
-      >
-        <User className="h-6 w-6" />
-        My Account
-      </Button>
-    )}
-  </nav>
-</div>
-
+      <div className={`em-mobile-drawer${menuOpen ? " is-open" : ""}`} aria-hidden={!menuOpen}>
+        <button
+          className="em-drawer-scrim"
+          type="button"
+          aria-label="Close navigation"
+          tabIndex={menuOpen ? 0 : -1}
+          onClick={() => setMenuOpen(false)}
+        />
+        <aside className="em-drawer-panel" id="em-mobile-navigation" aria-label="Mobile navigation">
+          <div className="em-drawer-top">
+            <Link to="/" className="em-brand" onClick={() => setMenuOpen(false)}>
+              <img src="/home-design/logo.png" alt="" />
+              <span>Educate Me</span>
+            </Link>
+            <button className="em-menu-button" type="button" aria-label="Close navigation" onClick={() => setMenuOpen(false)}>
+              <X aria-hidden="true" />
+            </button>
+          </div>
+          <nav aria-label="Mobile navigation">
+            {navItems.map((item) => (
+              <Link
+                key={item.label}
+                to={item.href}
+                className={`${item.highlight ? "em-iq-link" : ""}${isActive(item.href) ? " is-active" : ""}`}
+                onClick={() => setMenuOpen(false)}
+              >
+                <span>{item.label}</span>
+                {item.highlight && <span className="em-new-badge">New</span>}
+              </Link>
+            ))}
+            <Link to={accountPath} onClick={() => setMenuOpen(false)}>
+              {isLoggedIn ? "My account" : "Student login"}
+            </Link>
+          </nav>
+          <div className="em-drawer-actions">
+            <a className="em-drawer-call" href="tel:+917974163158"><Phone aria-hidden="true" />Call 79741 63158</a>
+            <Link className="em-drawer-book" to="/session" onClick={() => setMenuOpen(false)}>Book free session</Link>
+          </div>
+        </aside>
       </div>
-    </header>
+    </>
   );
 };
 

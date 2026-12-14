@@ -5,34 +5,45 @@ import Footer from "@/components/Footer";
 import AnnouncementPopup from "@/components/AnnouncementPopup";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { useInView } from "react-intersection-observer";
-import { useState, useEffect } from "react";
+import {
+  ArrowDown,
+  ArrowRight,
+  Atom,
+  BarChart3,
+  BookOpen,
+  BriefcaseBusiness,
+  Code2,
+  Cpu,
+  GraduationCap,
+  HeartPulse,
+  Palette,
+  PenTool,
+  Scale,
+  Search,
+} from "lucide-react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import "./Courses.css";
 
-// Animation wrapper component
-const AnimatedCard = ({ children, delay = 0 }) => {
-  const [ref, inView] = useInView({
-    triggerOnce: true,
-    threshold: 0.1,
-  });
-
-  return (
-    <div
-      ref={ref}
-      className={`transition-all duration-700 ease-out ${
-        inView
-          ? "opacity-100 transform translate-y-0"
-          : "opacity-0 transform translate-y-8"
-      }`}
-      style={{ transitionDelay: `${delay}ms` }}
-    >
-      {children}
-    </div>
-  );
+const courseCategoryIcon = (category) => {
+  switch (category) {
+    case "Management": return BriefcaseBusiness;
+    case "LAW": return Scale;
+    case "LIBERAL ARTS": return BookOpen;
+    case "Commerce": return BarChart3;
+    case "Design": return Palette;
+    case "Engineering": return Cpu;
+    case "Arts": return PenTool;
+    case "Sciences": return Atom;
+    case "Computing": return Code2;
+    case "Medical Science": return HeartPulse;
+    default: return GraduationCap;
+  }
 };
 
 const Courses = ({ showFooter = true }) => {
   const [selectedCategory, setSelectedCategory] = useState("All");
+  const [searchQuery, setSearchQuery] = useState("");
   const [sequenceMode, setSequenceMode] = useState(false);
   const [currentSequenceIndex, setCurrentSequenceIndex] = useState(0);
   const [sequenceCourses, setSequenceCourses] = useState([]);
@@ -215,7 +226,7 @@ const Courses = ({ showFooter = true }) => {
       category: "Medical Science",
       image: "/bscnursing_new.jpeg"
     },
-     {
+    {
       title: "MBBS (MD)",
       description:
         "Bachelor of Medicine, Bachelor of Surgery (MBBS) program for comprehensive medical education and clinical training.",
@@ -223,7 +234,7 @@ const Courses = ({ showFooter = true }) => {
       category: "Medical Science",
       image: "/MBBS.png"
     },
-         {
+    {
       title: "M-Pharma",
       description:
         "Master of Pharmacy program for advanced pharmaceutical education and research.",
@@ -231,7 +242,7 @@ const Courses = ({ showFooter = true }) => {
       category: "Medical Science",
       image: "/Mpharma.png"
     },
-             {
+    {
       title: "B-Pharma",
       description:
         "Bachelor of Pharmacy program for foundational pharmaceutical education and practice.",
@@ -239,7 +250,7 @@ const Courses = ({ showFooter = true }) => {
       category: "Medical Science",
       image: "/Bpharma.png"
     },
-                 {
+    {
       title: "Forensic Sciences",
       description:
         "Bachelor of Forensic Sciences program for foundational forensic education and practice.",
@@ -253,10 +264,12 @@ const Courses = ({ showFooter = true }) => {
   const categories = ["All", ...new Set(courses.map((course) => course.category))];
 
   // Filter courses based on selected category
-  const filteredCourses =
-    selectedCategory === "All"
-      ? courses
-      : courses.filter((course) => course.category === selectedCategory);
+  const filteredCourses = courses.filter((course) => {
+    const matchesCategory = selectedCategory === "All" || course.category === selectedCategory;
+    const query = searchQuery.trim().toLowerCase();
+    const matchesSearch = !query || `${course.title} ${course.category} ${course.description}`.toLowerCase().includes(query);
+    return matchesCategory && matchesSearch;
+  });
 
   // Handle title click for sequence mode
   const handleTitleClick = (course) => {
@@ -302,152 +315,123 @@ const Courses = ({ showFooter = true }) => {
     : filteredCourses;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50">
+    <div className="courses-page min-h-screen">
       <AnnouncementPopup />
       <Header />
       <main>
-        <section className="py-12 mt-10 px-6">
-          <div className="container mx-auto max-w-7xl">
-            {/* Header Section */}
-            <div className="text-center mb-12">
-              <h1 className="text-4xl mt-8 md:text-5xl font-bold text-gray-900 text-center">
-                Courses Offered
-              </h1>
+        <section className="courses-hero">
+          <div className="courses-shell courses-hero-grid">
+            <div className="courses-hero-copy">
+              <span className="courses-eyebrow">Find your direction</span>
+              <h1>Find a course for your <span>next chapter.</span></h1>
+              <p>Explore undergraduate and postgraduate programs across a range of study areas. Search by course or filter by subject to find a place to start.</p>
+              <div className="courses-hero-actions">
+                <button className="courses-primary-button" type="button" onClick={() => document.getElementById("course-catalog")?.scrollIntoView({ behavior: "smooth" })}>
+                  Browse all courses <ArrowDown aria-hidden="true" />
+                </button>
+                <button className="courses-text-button" type="button" onClick={() => navigate("/session")}>
+                  Talk to a counsellor <ArrowRight aria-hidden="true" />
+                </button>
+              </div>
+              <div className="courses-summary">
+                <span><GraduationCap aria-hidden="true" /> {courses.length} programs</span>
+                <span><BookOpen aria-hidden="true" /> {categories.length - 1} study areas</span>
+              </div>
+            </div>
+            <div className="courses-hero-photo">
+              <img src="/home-design/hero-full.jpg" alt="Educate Me students discussing their study plans together" fetchPriority="high" />
+              <div className="courses-photo-caption"><span>Course guidance, made personal</span><p>Explore your options with a real plan in mind.</p></div>
+            </div>
+          </div>
+        </section>
 
-              <p className="text-lg text-gray-600 max-w-2xl mx-auto mb-8">
-                Discover your path to success with our comprehensive range of undergraduate and postgraduate programs.
-              </p>
-
-              {/* Sequence Mode Indicator */}
-              {sequenceMode && (
-                <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                  <p className="text-blue-700 font-medium">
-                    Sequence Mode Active {sequenceCourses.length > 0 && `- ${sequenceCourses.length} course(s) in sequence`}
-                  </p>
-                  {sequenceCourses.length > 0 && (
-                    <div className="flex flex-wrap gap-1 mt-2 justify-center">
-                      {sequenceCourses.map((course, index) => (
-                        <span
-                          key={index}
-                          className={`px-2 py-1 text-xs rounded ${
-                            index === currentSequenceIndex
-                              ? "bg-blue-500 text-white"
-                              : "bg-gray-200 text-gray-700"
-                          }`}
-                        >
-                          {course.title}
-                        </span>
-                      ))}
-                    </div>
-                  )}
+        <section className="courses-catalog" id="course-catalog">
+          <div className="courses-shell">
+            <div className="course-tools">
+              <div className="course-tools-top">
+                <div className="course-tools-title">
+                  <h2>Explore the course catalogue</h2>
+                  <p>Search all programs or choose a subject area.</p>
                 </div>
-              )}
+                <label className="course-search">
+                  <Search aria-hidden="true" />
+                  <input
+                    type="search"
+                    value={searchQuery}
+                    onChange={(event) => setSearchQuery(event.target.value)}
+                    placeholder="Search courses or subjects"
+                    aria-label="Search courses"
+                  />
+                </label>
+              </div>
 
-              {/* Category Filters - Hidden in sequence mode when courses are selected */}
               {!(sequenceMode && sequenceCourses.length > 0) && (
-                <div className="flex flex-wrap justify-center gap-3 mb-8">
-                  {categories.map((category, index) => (
+                <div className="course-filters" aria-label="Filter courses by subject">
+                  {categories.map((category) => (
                     <button
-                      key={index}
+                      key={category}
+                      type="button"
                       onClick={() => setSelectedCategory(category)}
-                      className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                        selectedCategory === category
-                          ? "bg-orange-500 text-white"
-                          : "bg-white text-gray-700 border border-gray-200 hover:border-gray-300 hover:bg-gray-50"
-                      }`}
+                      className={`filter-chip${selectedCategory === category ? " active" : ""}`}
+                      aria-pressed={selectedCategory === category}
                     >
-                      {category}
+                      {category === "All" ? `All ${courses.length}` : category}
                     </button>
                   ))}
                 </div>
               )}
+              <p className="course-count" aria-live="polite">Showing {displayCourses.length} {displayCourses.length === 1 ? "course" : "courses"}</p>
             </div>
 
-            {/* Courses Grid */}
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {displayCourses.map((course, index) => (
-                <AnimatedCard key={index} delay={index * 100}>
-                  <Card className="bg-white border border-gray-200 hover:border-gray-300 transition-all duration-300 group hover:shadow-lg h-full flex flex-col cursor-pointer overflow-hidden">
-                    {/* Full Width Top Image */}
-                    <div className="w-full h-22 bg-gray-200 overflow-hidden relative">
-                      <img
-                        src={course.image}
-                        alt={course.title}
-                        className="w-48 ml-12 h-48 object-cover group-hover:scale-105 transition-transform duration-300"
-                        onError={(e) => {
-                          // If image fails to load, show gradient fallback
-                          (e.target as HTMLImageElement).style.display = 'none';
-                        }}
-                      />
-                      {/* Fallback Gradient Background */}
-                      <div
-                        className="absolute inset-0 bg-gradient-to-br from-blue-500 to-orange-500 flex items-center justify-center"
-                        style={{ display: course.image ? 'none' : 'flex' }}
-                      >
-                        <span className="text-4xl font-bold text-white">
-                          {course.title.charAt(0)}
-                        </span>
-                      </div>
-                    </div>
+            {sequenceMode && sequenceCourses.length > 0 && (
+              <div className="sequence-indicator" aria-live="polite">
+                <div><strong>Sequence mode</strong><span>{sequenceCourses.length} course{sequenceCourses.length === 1 ? "" : "s"} selected</span></div>
+                <div className="sequence-controls">
+                  {sequenceCourses.map((course, index) => (
+                    <span className={index === currentSequenceIndex ? "current" : ""} key={course.title}>{course.title}</span>
+                  ))}
+                  <button type="button" onClick={prevCourse} disabled={currentSequenceIndex === 0} aria-label="Previous course"><ArrowRight className="sequence-previous" aria-hidden="true" /></button>
+                  <button type="button" onClick={nextCourse} disabled={currentSequenceIndex >= sequenceCourses.length - 1} aria-label="Next course"><ArrowRight aria-hidden="true" /></button>
+                </div>
+              </div>
+            )}
 
-                    {/* Content Section */}
-                    <div className="p-6 flex flex-col flex-grow">
-                      {/* Course Category */}
-                      <div className="mb-3 text-center">
-                        <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-3 py-1 rounded-full">
-                          {course.category}
-                        </span>
-                      </div>
-
-                      {/* Course Title - Clickable in sequence mode */}
-                      <h3 
-                        className={`text-lg font-bold mb-3 text-center group-hover:text-blue-600 transition-colors duration-300 ${
-                          sequenceMode 
-                            ? "cursor-pointer text-blue-700 hover:text-blue-800 underline" 
-                            : "text-gray-900"
-                        }`}
-                        onClick={() => handleTitleClick(course)}
-                      >
-                        {course.title}
-                        {sequenceMode && (
-                          <span className="ml-2 text-xs text-green-600">
-                            {sequenceCourses.some(seqCourse => seqCourse.title === course.title) 
-                              ? "✓ Added" 
-                              : "+ Click to add"}
-                          </span>
-                        )}
-                      </h3>
-
-                      {/* Course Description */}
-                      <p className="text-sm text-gray-600 mb-6 leading-relaxed flex-grow text-center">
-                        {course.description}
-                      </p>
-
-                      {/* Action Button */}
-                      <div className="mt-auto">
-                        <Button
-                          size="sm"
-                          className="w-full bg-orange-500 hover:bg-orange-600 text-white font-medium transition-all duration-300 shadow-md hover:shadow-lg"
-                          onClick={() => navigate("/em-mat")}
-                        >
-                          {course.buttonText}
-                        </Button>
-                      </div>
-                    </div>
-                  </Card>
-                </AnimatedCard>
-              ))}
-            </div>
-
-            {/* No courses found */}
-            {displayCourses.length === 0 && (
-              <div className="text-center py-12">
-                <p className="text-gray-500 text-lg">
-                  {sequenceMode 
-                    ? "Click on course titles to add them to your sequence" 
-                    : "No courses found in this category."
-                  }
-                </p>
+            {displayCourses.length > 0 ? (
+              <div className="course-grid">
+                {displayCourses.map((course, index) => {
+                  const CourseIcon = courseCategoryIcon(course.category);
+                  return (
+                      <Card key={course.title} className="course-card" data-category={course.category}>
+                        <div className="course-card-art">
+                          <span className="course-card-kicker">PROGRAM&nbsp; {String(index + 1).padStart(2, "0")}</span>
+                          <span className="course-card-icon"><CourseIcon aria-hidden="true" /></span>
+                          <h3>
+                            <button type="button" onClick={() => handleTitleClick(course)} aria-label={`Select ${course.title} for your sequence`}>
+                              {course.title}
+                            </button>
+                          </h3>
+                        </div>
+                        <div className="course-card-body">
+                          <span className="course-category">{course.category}</span>
+                          <p>{course.description}</p>
+                          {sequenceMode && (
+                            <span className="sequence-hint">
+                              {sequenceCourses.some((item) => item.title === course.title) ? "Added to sequence" : "Select title to add to sequence"}
+                            </span>
+                          )}
+                          <Button size="sm" className="course-card-action" onClick={() => navigate("/em-mat")}>
+                            {course.buttonText}<span><ArrowRight aria-hidden="true" /></span>
+                          </Button>
+                        </div>
+                      </Card>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="course-empty" role="status">
+                <Search aria-hidden="true" />
+                <h2>No courses match your search</h2>
+                <p>Try another course name or subject area.</p>
               </div>
             )}
           </div>

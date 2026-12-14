@@ -1,0 +1,227 @@
+
+/* v5: full-screen photo hero, white page, one orange accent */
+#educate-home .home-design{
+  --orange:#F26B1D; --orange-dark:#D9570C; --orange-soft:#FFF4EC;
+  --navy:#0F172A; --text:#1D2433; --muted:#667085; --line:#EAECF0; --soft:#F8F7F5;
+  --r:18px; --container:1200px;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 12px 32px rgba(16,24,40,.07);
+}
+#educate-home .home-design, #educate-home .home-design *{box-sizing:border-box;margin:0;padding:0}
+#educate-home .home-design{scroll-behavior:smooth}
+#educate-home .home-design{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--text);background:#fff;line-height:1.6;-webkit-font-smoothing:antialiased}
+#educate-home .home-design img{display:block;max-width:100%}
+#educate-home .home-design a{color:inherit;text-decoration:none}
+#educate-home .home-design button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+#educate-home .home-design [data-lucide]{width:18px;height:18px;stroke-width:2;flex-shrink:0}
+#educate-home .home-design .container{max-width:var(--container);margin:0 auto;padding:0 24px}
+@media (max-width:767px){#educate-home .home-design .container{padding:0 18px}#educate-home .home-design .hide-sm{display:none!important}}
+@media (min-width:768px){#educate-home .home-design .show-sm{display:none!important}}
+
+#educate-home .home-design .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 28px;border-radius:999px;font-weight:600;font-size:15px;white-space:nowrap;transition:.2s}
+#educate-home .home-design .btn-primary{background:var(--orange);color:#fff;box-shadow:0 8px 24px rgba(242,107,29,.35)}
+#educate-home .home-design .btn-primary:hover{background:var(--orange-dark);transform:translateY(-1px)}
+#educate-home .home-design .btn-outline{border:1.5px solid var(--line);background:#fff}
+#educate-home .home-design .btn-outline:hover{border-color:var(--navy)}
+#educate-home .home-design .btn-glass{background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.45);color:#fff;backdrop-filter:blur(6px)}
+#educate-home .home-design .btn-glass:hover{background:rgba(255,255,255,.22)}
+#educate-home .home-design .btn-sm{height:42px;padding:0 20px;font-size:14px;box-shadow:none}
+
+#educate-home .home-design section{padding:88px 0}
+#educate-home .home-design h1, #educate-home .home-design h2, #educate-home .home-design h3{color:var(--navy);letter-spacing:-.02em}
+#educate-home .home-design h2{font-size:clamp(28px,3.2vw,40px);line-height:1.18;font-weight:800}
+#educate-home .home-design .eyebrow{display:block;font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--orange);margin-bottom:10px}
+#educate-home .home-design .head{text-align:center;max-width:640px;margin:0 auto 48px}
+#educate-home .home-design .head p{color:var(--muted);margin-top:12px;font-size:16.5px}
+@media (max-width:767px){#educate-home .home-design section{padding:56px 0}#educate-home .home-design .head{margin-bottom:28px}#educate-home .home-design .head p{font-size:15px}}
+
+/* ===== Header: transparent on the hero, white after scrolling ===== */
+#educate-home .home-design .header{position:fixed;top:0;left:0;right:0;z-index:50;transition:background .25s,box-shadow .25s,border-color .25s;border-bottom:1px solid transparent;color:#fff}
+#educate-home .home-design .header .row{display:flex;align-items:center;height:76px;gap:36px}
+#educate-home .home-design .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+#educate-home .home-design .brand img{width:42px;height:42px;border-radius:50%;background:#fff;padding:2px}
+#educate-home .home-design .nav{display:flex;gap:32px;margin:0 auto}
+#educate-home .home-design .nav a{font-size:15px;font-weight:500;opacity:.88;transition:.15s}
+#educate-home .home-design .nav a:hover{opacity:1}
+#educate-home .home-design .nav a.iq{color:#FFB37A;font-weight:700;opacity:1}
+#educate-home .home-design .h-right{display:flex;align-items:center;gap:16px}
+#educate-home .home-design .h-right .login{font-weight:600;font-size:15px}
+#educate-home .home-design .burger{display:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.4);place-items:center}
+#educate-home .home-design .header.solid{background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-color:var(--line);color:var(--navy)}
+#educate-home .home-design .header.solid .nav a{color:var(--muted);opacity:1}#educate-home .home-design .header.solid .nav a:hover{color:var(--navy)}
+#educate-home .home-design .header.solid .nav a.iq{color:var(--orange)}
+#educate-home .home-design .header.solid .burger{border-color:var(--line)}
+#educate-home .home-design .header.solid .brand img{padding:0}
+@media (max-width:1023px){#educate-home .home-design .nav, #educate-home .home-design .h-right .btn{display:none}#educate-home .home-design .burger{display:grid}#educate-home .home-design .h-right{margin-left:auto}}
+@media (max-width:767px){#educate-home .home-design .header .row{height:64px}#educate-home .home-design .brand img{width:36px;height:36px}#educate-home .home-design .brand{font-size:16.5px}}
+
+#educate-home .home-design .drawer{position:fixed;inset:0;z-index:90;pointer-events:none;color:var(--navy)}
+#educate-home .home-design .drawer .scrim{position:absolute;inset:0;background:rgba(15,23,42,.45);opacity:0;transition:.2s}
+#educate-home .home-design .drawer .panel{position:absolute;inset:0 0 0 auto;width:min(86vw,320px);background:#fff;transform:translateX(100%);transition:.3s;display:flex;flex-direction:column;padding:14px 20px 24px}
+#educate-home .home-design .drawer.open{pointer-events:auto}#educate-home .home-design .drawer.open .scrim{opacity:1}#educate-home .home-design .drawer.open .panel{transform:none}
+#educate-home .home-design .drawer .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+#educate-home .home-design .drawer .top .brand img{padding:0}
+#educate-home .home-design .drawer .burger{display:grid;border-color:var(--line)}
+#educate-home .home-design .drawer nav a{display:block;padding:14px 0;font-size:16px;font-weight:500;border-bottom:1px solid var(--line)}
+#educate-home .home-design .drawer nav a.iq{color:var(--orange);font-weight:700}
+#educate-home .home-design .drawer .bottom{margin-top:auto;display:grid;gap:10px}
+
+/* ===== Full-screen hero ===== */
+#educate-home .home-design .hero{position:relative;min-height:min(100vh,1000px);min-height:clamp(600px,100svh,1000px);display:flex;flex-direction:column;justify-content:center;color:#fff;overflow:hidden;padding:120px 0 150px;isolation:isolate}
+#educate-home .home-design .hero-bg{position:absolute;inset:0;z-index:-2}
+#educate-home .home-design .hero-bg img{width:100%;height:100%;object-fit:cover;object-position:60% center;animation:zoom 14s ease-out both}
+@keyframes zoom{from{transform:scale(1.08)}to{transform:scale(1)}}
+#educate-home .home-design .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(10,15,30,.88) 0%,rgba(10,15,30,.7) 38%,rgba(10,15,30,.15) 75%,rgba(10,15,30,.05) 100%),linear-gradient(0deg,rgba(10,15,30,.55),transparent 35%)}
+#educate-home .home-design .hero>.container{width:100%}
+#educate-home .home-design .hero .content{max-width:640px}
+#educate-home .home-design .pill{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);font-size:13.5px;font-weight:600;backdrop-filter:blur(6px)}
+#educate-home .home-design .pill::before{content:"";width:8px;height:8px;border-radius:50%;background:#34D399;box-shadow:0 0 0 4px rgba(52,211,153,.25)}
+#educate-home .home-design .hero h1{color:#fff;font-size:clamp(40px,5.6vw,74px);line-height:1.04;font-weight:800;margin:22px 0 20px}
+#educate-home .home-design .hero h1 span{color:#FF8A3D}
+#educate-home .home-design .hero .lead{font-size:19px;color:rgba(255,255,255,.85);max-width:520px}
+#educate-home .home-design .hero .ctas{display:flex;gap:12px;margin:34px 0 38px;flex-wrap:wrap}
+#educate-home .home-design .trust{display:flex;align-items:center;gap:14px}
+#educate-home .home-design .faces{display:flex}
+#educate-home .home-design .faces img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2.5px solid #fff;margin-left:-12px}
+#educate-home .home-design .faces img:first-child{margin-left:0}
+#educate-home .home-design .trust b{display:block;font-size:15px}
+#educate-home .home-design .trust .stars{display:flex;gap:1px;color:#FDB022}#educate-home .home-design .trust .stars [data-lucide]{width:14px;height:14px;fill:currentColor}
+
+#educate-home .home-design .hero-stats{position:absolute;left:0;right:0;bottom:28px}
+#educate-home .home-design .hero-stats .bar{display:grid;grid-template-columns:repeat(4,1fr);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(12px);border-radius:20px;padding:18px 8px}
+#educate-home .home-design .hero-stats .bar div{text-align:center;border-left:1px solid rgba(255,255,255,.18)}
+#educate-home .home-design .hero-stats .bar div:first-child{border:0}
+#educate-home .home-design .hero-stats b{display:block;font-size:26px;font-weight:800;line-height:1.2}
+#educate-home .home-design .hero-stats span{font-size:13.5px;color:rgba(255,255,255,.78)}
+
+@media (max-width:767px){
+  #educate-home .home-design .hero{justify-content:flex-end;padding:96px 0 40px}
+  #educate-home .home-design .hero-bg img{object-position:center 30%}
+  #educate-home .home-design .hero::before{background:linear-gradient(0deg,rgba(10,15,30,.95) 0%,rgba(10,15,30,.8) 45%,rgba(10,15,30,.2) 75%,rgba(10,15,30,.35) 100%)}
+  #educate-home .home-design .hero h1{margin:16px 0 14px}#educate-home .home-design .hero .lead{font-size:16px}
+  #educate-home .home-design .hero .ctas{flex-direction:column;margin:24px 0 26px}
+  #educate-home .home-design .hero-stats{display:none}
+}
+@media (prefers-reduced-motion:reduce){#educate-home .home-design .hero-bg img{animation:none}}
+
+/* College logos */
+#educate-home .home-design .logos{padding:34px 0;border-bottom:1px solid var(--line)}
+#educate-home .home-design .logos p{text-align:center;font-size:13.5px;color:var(--muted);margin-bottom:20px;font-weight:500}
+#educate-home .home-design .logo-row{display:flex;justify-content:center;align-items:center;gap:48px;flex-wrap:wrap}
+#educate-home .home-design .logo-row img{height:40px;width:auto;max-width:110px;object-fit:contain;mix-blend-mode:multiply;filter:grayscale(1);opacity:.8;transition:.2s}
+#educate-home .home-design .logo-row img:hover{filter:none;opacity:1}
+@media (max-width:767px){#educate-home .home-design .logo-row{gap:20px 26px}#educate-home .home-design .logo-row img{height:28px}#educate-home .home-design .logo-row img:nth-child(n+7){display:none}}
+
+/* How we help */
+#educate-home .home-design .how{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+#educate-home .home-design .how .card{position:relative;border:1px solid var(--line);border-radius:var(--r);padding:32px;background:#fff;transition:.25s;overflow:hidden}
+#educate-home .home-design .how .card:hover{box-shadow:var(--shadow);transform:translateY(-4px);border-color:transparent}
+#educate-home .home-design .how .num{position:absolute;right:22px;top:12px;font-size:64px;font-weight:800;color:#F3F4F6;line-height:1}
+#educate-home .home-design .how .ic{position:relative;width:54px;height:54px;border-radius:16px;background:var(--orange);color:#fff;display:grid;place-items:center;margin-bottom:22px;box-shadow:0 8px 20px rgba(242,107,29,.3)}
+#educate-home .home-design .how .ic [data-lucide]{width:24px;height:24px}
+#educate-home .home-design .how h3{font-size:20px;margin-bottom:8px}
+#educate-home .home-design .how p{color:var(--muted);font-size:15px}
+@media (max-width:767px){#educate-home .home-design .how{grid-template-columns:1fr;gap:12px}#educate-home .home-design .how .card{padding:18px;display:flex;gap:16px;align-items:center}#educate-home .home-design .how .ic{margin:0;width:48px;height:48px;flex-shrink:0}#educate-home .home-design .how .num{font-size:44px;top:50%;transform:translateY(-50%)}#educate-home .home-design .how h3{font-size:16.5px;margin:0}#educate-home .home-design .how p{font-size:13.5px}}
+
+/* Success stories */
+#educate-home .home-design .stories{background:var(--soft)}
+#educate-home .home-design .s-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:36px}
+#educate-home .home-design .wall{display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+#educate-home .home-design .stu{position:relative;border-radius:var(--r);overflow:hidden;aspect-ratio:3/4;box-shadow:var(--shadow)}
+#educate-home .home-design .stu img{width:100%;height:100%;object-fit:cover;transition:.5s}
+#educate-home .home-design .stu:hover img{transform:scale(1.05)}
+#educate-home .home-design .stu div{position:absolute;inset:auto 0 0;padding:48px 16px 14px;background:linear-gradient(transparent,rgba(10,15,30,.9));color:#fff}
+#educate-home .home-design .stu small{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;background:#12B76A;padding:2px 8px;border-radius:999px;margin-bottom:6px}
+#educate-home .home-design .stu small [data-lucide]{width:12px;height:12px}
+#educate-home .home-design .stu b{display:block;font-size:15px;line-height:1.3}
+#educate-home .home-design .stu span{font-size:12.5px;opacity:.85}
+#educate-home .home-design .link{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--orange);white-space:nowrap}
+#educate-home .home-design .link [data-lucide]{transition:.2s}#educate-home .home-design .link:hover [data-lucide]{transform:translateX(3px)}
+@media (max-width:1023px){#educate-home .home-design .wall{grid-template-columns:repeat(4,1fr)}#educate-home .home-design .wall .stu:nth-child(5){display:none}}
+@media (max-width:767px){
+  #educate-home .home-design .s-head{margin-bottom:22px}
+  #educate-home .home-design .wall{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -18px;padding:0 18px 6px;scroll-padding:0 18px;scrollbar-width:none}
+  #educate-home .home-design .wall::-webkit-scrollbar{display:none}#educate-home .home-design .wall .stu{flex:0 0 62%;scroll-snap-align:start;display:block!important}
+}
+
+/* Courses */
+#educate-home .home-design .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;max-width:920px;margin:0 auto}
+#educate-home .home-design .chip{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 20px 7px 7px;font-weight:600;color:var(--navy);transition:.2s}
+#educate-home .home-design .chip .ci{width:38px;height:38px;border-radius:50%;background:var(--orange-soft);color:var(--orange);display:grid;place-items:center;transition:.2s}
+#educate-home .home-design .chip:hover{border-color:var(--orange);box-shadow:var(--shadow)}
+#educate-home .home-design .chip:hover .ci{background:var(--orange);color:#fff}
+#educate-home .home-design .center{text-align:center;margin-top:34px}
+@media (max-width:767px){#educate-home .home-design .chips{gap:8px}#educate-home .home-design .chip{font-size:14px;padding:4px 14px 4px 4px}#educate-home .home-design .chip .ci{width:32px;height:32px}#educate-home .home-design .chip .ci [data-lucide]{width:16px;height:16px}}
+@media (max-width:767px){#educate-home .home-design .chips .chip:nth-child(n+6){display:none}#educate-home .home-design .chips.expanded .chip:nth-child(n+6){display:flex}}
+@media (min-width:768px){#educate-home .home-design [data-course-toggle]{display:none}}
+
+/* IQ Arena (existing section, unchanged) */
+#educate-home .home-design .iq-arena{background:radial-gradient(800px 400px at 50% 0,#1b2547,transparent 70%),#04060f;color:#fff;text-align:center;position:relative;padding:88px 0}
+#educate-home .home-design .keep-note{position:absolute;top:16px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:600;color:#fcd34d;border:1px dashed rgba(252,211,77,.5);padding:4px 12px;border-radius:999px;white-space:nowrap}
+#educate-home .home-design .iq-arena .ipill{display:inline-flex;gap:8px;border:1px solid rgba(252,211,77,.3);background:rgba(251,191,36,.1);color:#fde68a;font-size:11px;font-weight:700;letter-spacing:.25em;text-transform:uppercase;padding:6px 14px;border-radius:999px}
+#educate-home .home-design .iq-arena h2{color:#fff;font-size:clamp(28px,4.4vw,52px);margin:18px 0 12px}
+#educate-home .home-design .iq-arena h2 span{background:linear-gradient(90deg,#fcd34d,#f97316,#fb7185);-webkit-background-clip:text;background-clip:text;color:transparent}
+#educate-home .home-design .iq-arena p{color:rgba(255,255,255,.65);max-width:640px;margin:0 auto}
+#educate-home .home-design .iq-arena .iposter{display:block;max-width:980px;margin:36px auto 0;border-radius:22px;overflow:hidden;border:2px solid rgba(252,211,77,.35)}
+@media (max-width:767px){#educate-home .home-design .iq-arena{padding:56px 0}}
+
+/* Reviews */
+#educate-home .home-design .r-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+#educate-home .home-design .review{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:28px;display:flex;flex-direction:column;gap:16px;position:relative}
+#educate-home .home-design .review .q{position:absolute;right:22px;top:18px;width:34px;height:34px;color:var(--orange-soft);fill:var(--orange-soft)}
+#educate-home .home-design .stars{display:flex;gap:2px;color:#FDB022}#educate-home .home-design .stars [data-lucide]{width:16px;height:16px;fill:currentColor}
+#educate-home .home-design .review p{font-size:15.5px}
+#educate-home .home-design .who{display:flex;align-items:center;gap:12px;margin-top:auto;padding-top:16px;border-top:1px solid var(--line)}
+#educate-home .home-design .who img, #educate-home .home-design .who .av{width:44px;height:44px;border-radius:50%;object-fit:cover}
+#educate-home .home-design .who .av{background:var(--orange-soft);color:var(--orange-dark);display:grid;place-items:center;font-weight:700;font-size:14px}
+#educate-home .home-design .who b{display:block;font-size:14.5px;color:var(--navy)}
+#educate-home .home-design .who span{font-size:13px;color:var(--muted)}
+#educate-home .home-design .g-badge{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:6px 14px;border-radius:999px;background:var(--soft);font-size:14px;font-weight:600;color:var(--navy)}
+#educate-home .home-design .g-badge .stars [data-lucide]{width:14px;height:14px}
+@media (max-width:900px){#educate-home .home-design .r-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -18px;padding:0 18px 4px;scroll-padding:0 18px;scrollbar-width:none}#educate-home .home-design .r-grid::-webkit-scrollbar{display:none}#educate-home .home-design .review{flex:0 0 86%;scroll-snap-align:start;padding:22px}}
+
+/* CTA with real event photo */
+#educate-home .home-design .cta{padding-top:0}
+#educate-home .home-design .cta-box{position:relative;border-radius:28px;overflow:hidden;padding:72px 56px;color:#fff;isolation:isolate}
+#educate-home .home-design .cta-box>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+#educate-home .home-design .cta-box::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(10,15,30,.92),rgba(10,15,30,.7) 55%,rgba(242,107,29,.35))}
+#educate-home .home-design .cta-box h2{color:#fff;max-width:520px;font-size:clamp(28px,3.4vw,44px)}
+#educate-home .home-design .cta-box p{color:rgba(255,255,255,.8);margin:12px 0 30px;font-size:17px;max-width:460px}
+#educate-home .home-design .cta-box .btns{display:flex;gap:12px;flex-wrap:wrap}
+@media (max-width:767px){#educate-home .home-design .cta-box{padding:40px 22px;border-radius:22px}#educate-home .home-design .cta-box::before{background:linear-gradient(0deg,rgba(10,15,30,.95),rgba(10,15,30,.65))}#educate-home .home-design .cta-box .btns{flex-direction:column}}
+
+/* Footer */
+#educate-home .home-design footer{background:var(--navy);color:#98A2B3;padding:56px 0 28px;font-size:14.5px}
+#educate-home .home-design .f-row{display:flex;justify-content:space-between;align-items:flex-start;gap:32px;flex-wrap:wrap}
+#educate-home .home-design footer .brand{color:#fff}
+#educate-home .home-design footer .brand img{padding:0}
+#educate-home .home-design .f-about{max-width:300px;margin-top:14px}
+#educate-home .home-design .f-links{display:grid;grid-template-columns:repeat(2,auto);gap:10px 48px}
+#educate-home .home-design .f-links a:hover, #educate-home .home-design .f-contact a:hover{color:#fff}
+#educate-home .home-design .f-contact{display:grid;gap:10px}
+#educate-home .home-design .f-contact span{display:flex;align-items:center;gap:10px}
+#educate-home .home-design .f-contact [data-lucide]{width:16px;height:16px;color:var(--orange)}
+#educate-home .home-design .socials{display:flex;gap:8px;margin-top:18px}
+#educate-home .home-design .socials a{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center;color:#fff;transition:.2s}
+#educate-home .home-design .socials a:hover{background:var(--orange)}
+#educate-home .home-design .f-bottom{margin-top:40px;padding-top:20px;border-top:1px solid rgba(255,255,255,.1);display:flex;justify-content:space-between;gap:12px;font-size:13.5px}
+@media (max-width:767px){#educate-home .home-design footer{padding:40px 0 100px}#educate-home .home-design .f-row{flex-direction:column;gap:26px}#educate-home .home-design .f-bottom{flex-direction:column}}
+
+#educate-home .home-design .m-bar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1.6fr;gap:10px;transform:translateY(110%);transition:transform .3s}
+#educate-home .home-design .m-bar.show{transform:none}
+#educate-home .home-design .m-bar .btn{height:46px;box-shadow:none}
+@media (min-width:768px){#educate-home .home-design .m-bar{display:none}}
+
+#educate-home .home-design .header .row{gap:16px}
+#educate-home .home-design .header .nav{gap:clamp(6px,.8vw,14px)}
+#educate-home .home-design .header .nav a{font-size:clamp(10px,.88vw,13px);font-weight:600}
+#educate-home .home-design .home-phone{display:inline-flex;align-items:center;gap:7px;padding:10px 13px;border-radius:10px;background:var(--orange);color:#fff;font-size:12px;font-weight:700;white-space:nowrap}
+#educate-home .home-design .home-phone svg{width:15px;height:15px}
+#educate-home .home-design .login{white-space:nowrap}
+#educate-home .home-design .new-badge{display:inline-flex;margin-left:8px;padding:2px 7px;border-radius:99px;background:var(--orange);color:#fff;font-size:10px;font-weight:800;text-transform:uppercase}
+#educate-home .home-design .drawer .panel{visibility:hidden}
+#educate-home .home-design .drawer.open .panel{visibility:visible}
+#educate-home .home-design .how .ic svg{width:24px;height:24px}
+#educate-home .home-design .stars svg{width:14px;height:14px;fill:currentColor}
+#educate-home .home-design .chip .ci svg{width:18px;height:18px}
+@media (max-width:1023px){#educate-home .home-design .home-phone{display:none}}
+@media (max-width:767px){#educate-home .home-design .header .row{gap:10px}#educate-home .home-design .header .nav{gap:0}}

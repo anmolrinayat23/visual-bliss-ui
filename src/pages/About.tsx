@@ -3,8 +3,17 @@ import Footer from "@/components/Footer";
 import AnnouncementPopup from "@/components/AnnouncementPopup";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Star, Target, Users, Award, Rocket } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowRight,
+  Building2,
+  ClipboardCheck,
+  Compass,
+  Rocket,
+  Target,
+} from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import "./About.css";
 
 const About = ({ showFooter = true }) => {
   const navigate = useNavigate();
@@ -139,135 +148,100 @@ const About = ({ showFooter = true }) => {
 
   ];
 
-  const visionPoints = [
-    { icon: <Target className="w-6 h-6" />, text: "Student-centric ecosystem for unique success paths" },
-    { icon: <Rocket className="w-6 h-6" />, text: "Safe space for ideas and innovation to flourish" },
-    { icon: <Users className="w-6 h-6" />, text: "Every learner thrives and succeeds uniquely" },
-    { icon: <Award className="w-6 h-6" />, text: "Unlocking potential through personalized journeys" }
-  ];
-
   const handleReadMore = (memberId) => {
     navigate(`/team/${memberId}`);
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50">
+    <div className="about-page min-h-screen">
       <AnnouncementPopup />
       <Header />
-      <main className="pt-20">
-        {/* Vision Section - Modern Grid */}
-        <section className="py-16 md:py-20 px-4 sm:px-6 bg-gradient-to-br from-orange-50 to-blue-50">
-          <div className="container mx-auto max-w-6xl">
-            <div className="text-center mb-12 md:mb-16">
-              <div className="flex items-center justify-center gap-3 mb-4">
-                <div className="w-8 md:w-12 h-0.5 bg-gradient-to-r from-blue-500 to-orange-500"></div>
-                <h2 className="text-4xl md:text-6xl font-black text-gray-900">Our Vision</h2>
-                <div className="w-8 md:w-12 h-0.5 bg-gradient-to-r from-orange-500 to-blue-500"></div>
-              </div>
-              <p className="text-lg md:text-xl text-gray-600 max-w-4xl mx-auto font-medium leading-relaxed px-4">
-                Creating a student-centric ecosystem where every learner discovers their unique path to success.
-                We provide the safe space where ideas and innovation can flourish according to potential.
-              </p>
+      <main className="about-main pt-20">
+        <section className="about-hero">
+          <div className="about-wrap about-hero-grid">
+            <div className="about-hero-media">
+              <img src="/home-design/hero-full.jpg" alt="Educate Me students sharing ideas during a group guidance session" fetchPriority="high" />
+              <div className="about-image-label"><span>Educate Me · Student mentorship</span><strong>Guidance starts with listening.</strong></div>
             </div>
+            <div className="about-hero-copy">
+              <span className="about-eyebrow">About Educate Me</span>
+              <h1>Education is personal. <span>Guidance should be too.</span></h1>
+              <p>We help students and families choose courses, compare university options and move through admissions with personal support.</p>
+              <div className="about-hero-actions">
+                <Button className="about-primary-button" onClick={() => navigate("/session")}>Talk to our team <ArrowRight aria-hidden="true" /></Button>
+                <a className="about-hero-link" href="#about-team">Meet the people <ArrowDown aria-hidden="true" /></a>
+              </div>
+              <ul className="about-quick-points">
+                <li><Compass aria-hidden="true" /> Course guidance</li>
+                <li><Building2 aria-hidden="true" /> University options</li>
+                <li><ClipboardCheck aria-hidden="true" /> Admission support</li>
+              </ul>
+            </div>
+          </div>
+        </section>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
-              {visionPoints.map((point, index) => (
-                <div key={index} className="flex items-start gap-4 p-6 bg-gradient-to-br from-white to-gray-50 rounded-2xl border border-gray-200 hover:shadow-xl hover:border-orange-200 transition-all duration-500 group">
-                  <div className="flex-shrink-0 w-10 h-10 md:w-12 md:h-12 bg-gray-100 rounded-xl flex items-center justify-center text-orange-500 group-hover:scale-110 transition-transform">
-                    {point.icon}
+        <section className="about-steps-section" aria-label="Our guidance approach">
+          <div className="about-wrap">
+            <div className="about-steps">
+              <article className="about-step"><span className="about-step-number">01 / LISTEN</span><h2>Understand the student</h2><p>Start with interests, goals and what matters to the family.</p></article>
+              <article className="about-step"><span className="about-step-number">02 / EXPLORE</span><h2>Compare real options</h2><p>Look across courses, universities and possible pathways.</p></article>
+              <article className="about-step"><span className="about-step-number">03 / PLAN</span><h2>Take the next step</h2><p>Get practical help with applications and admissions.</p></article>
+            </div>
+          </div>
+        </section>
+
+        <section className="about-purpose">
+          <div className="about-wrap">
+            <div className="about-purpose-heading">
+              <div><span className="about-eyebrow">What guides our work</span><h2>Every learner deserves a route that fits.</h2></div>
+              <p>We put student strengths and goals at the centre of every conversation, helping turn uncertainty into a practical plan.</p>
+            </div>
+            <div className="about-purpose-grid">
+              <article className="about-purpose-card">
+                <div className="about-purpose-kicker"><span>01 · OUR VISION</span><Target aria-hidden="true" /></div>
+                <div><h3>A future shaped around potential.</h3><p>A student-centred education ecosystem where every learner can discover their strengths, make confident choices and build a future that fits.</p></div>
+              </article>
+              <article className="about-purpose-card mission">
+                <div className="about-purpose-kicker"><span>02 · OUR MISSION</span><Rocket aria-hidden="true" /></div>
+                <div><h3>Guidance that moves with you.</h3><p>Identify and nurture potential with personal guidance, relevant university pathways and practical support from planning through admission.</p></div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section className="about-team" id="about-team">
+          <div className="about-wrap">
+            <div className="about-team-heading">
+              <div><span className="about-eyebrow">The people behind the guidance</span><h2>Meet the Educate Me team.</h2></div>
+              <p>Educators and mentors who help students turn questions into a practical plan.</p>
+            </div>
+            <div className="about-team-grid">
+              {leadershipTeam.map((member) => (
+                <Card key={member.id} className="about-team-card">
+                  <div className="about-team-photo">
+                    <img
+                      src={member.image}
+                      alt={member.name}
+                      loading="lazy"
+                      onError={(event) => {
+                        event.currentTarget.hidden = true;
+                        event.currentTarget.parentElement?.classList.add("image-missing");
+                      }}
+                    />
+                    <span className="about-team-avatar" aria-hidden="true">{member.avatar}</span>
+                    <div className="about-team-overlay"><span>{member.role}</span><h3>{member.name}</h3></div>
                   </div>
-                  <p className="text-base md:text-lg text-gray-700 font-medium pt-1 md:pt-2">{point.text}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Mission Section - Bold Statement */}
-        <section className="py-16 md:py-20 px-4 sm:px-6 relative overflow-hidden">
-          <div className="absolute bg-gradient-to-br from-blue-50 to-orange-50"></div>
-          <div className="container mx-auto max-w-6xl relative z-10">
-            <Card className="p-6 md:p-12 bg-white/95 backdrop-blur-sm border-0 transform hover:scale-105 transition-transform duration-500">
-              <div className="text-center mb-6 md:mb-8">
-                <div className="w-16 md:w-20 h-1 bg-gradient-to-r from-blue-500 to-orange-500 mx-auto mb-4 md:mb-6"></div>
-                <h2 className="text-4xl md:text-6xl font-black text-gray-900 mb-4">Our Mission</h2>
-              </div>
-              <div className="space-y-4 md:space-y-6">
-                <p className="text-base md:text-lg text-gray-700 leading-relaxed font-medium text-center">
-                  To meticulously identify and nurture <span className="text-orange-500 font-bold">100 exceptional minds</span> through rigorous selection,
-                  providing them with fully/partially funded scholarships at top private universities.
-                </p>
-                <div className="bg-gradient-to-r from-blue-50 to-orange-50 p-4 md:p-6 rounded-xl border-l-4 border-orange-500">
-                  <p className="text-gray-800 font-semibold text-center text-sm md:text-base">
-                    Beyond placement, we mentor holistically guiding each student to courses that align with their strengths,
-                    aspirations, and potential for long term impact.
-                  </p>
-                </div>
-              </div>
-            </Card>
-          </div>
-        </section>
-
-        {/* Leadership Team - Modern Cards */}
-        <section className="py-16 md:py-20 px-4 sm:px-6 bg-gradient-to-br from-slate-50 to-blue-50">
-          <div className="container mx-auto max-w-8xl">
-            <div className="text-center mb-12 md:mb-16">
-              <h2 className="text-3xl md:text-5xl font-black text-gray-900 mb-4">The Visionaries</h2>
-              <p className="text-lg md:text-xl text-gray-600">Meet the leaders shaping the future of education</p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
-              {leadershipTeam.map((member, index) => (
-                <Card key={index} className="group bg-white border-2 border-gray-200 hover:border-blue-300 transition-all duration-500 overflow-hidden w-full flex flex-col h-full">
-                  <div className="p-4 sm:p-6 md:p-8 flex-1 flex flex-col">
-                    <div className="flex flex-col items-center text-center mb-4 md:mb-6">
-                      <div className="relative mb-3 md:mb-4">
-                        <div className="w-16 h-16 sm:w-18 sm:h-18 md:w-20 md:h-20 bg-gradient-to-br from-blue-500 to-orange-500 border-4 border-white shadow-lg group-hover:scale-110 transition-transform duration-500 rounded-full overflow-hidden">
-                          <img
-                            src={member.image}
-                            alt={member.name}
-                            className={
-                              member.name === "Dr. Esha Ahirwar"
-                                ? "w-full object-cover object-center"
-                                : "w-full h-full object-cover"
-                            }
-                            style={member.name === "Dr. Esha Ahirwar" ? { objectPosition: 'center', height: '151%' } : {}}
-                            onError={(e) => {
-                              const target = e.target as HTMLImageElement;
-                              const nextSibling = target.nextSibling as HTMLElement;
-                              if (nextSibling) {
-                                target.style.display = 'none';
-                                nextSibling.style.display = 'flex';
-                              }
-                            }}
-                          />
-                          <div className="w-full h-full hidden items-center justify-center text-white font-bold text-lg md:text-xl">
-                            {member.avatar}
-                          </div>
-                        </div>
-                        <div className="absolute -bottom-1 -right-1 md:-bottom-2 md:-right-2 w-4 h-4 md:w-6 md:h-6 bg-green-500 rounded-full border-2 border-white"></div>
-                      </div>
-                      <h3 className="text-lg md:text-xl font-black text-gray-900 leading-tight">{member.name}</h3>
-                      <p className="text-orange-500 font-bold text-sm md:text-base mt-1">{member.role}</p>
-                    </div>
-
-                    <div className="space-y-2 flex-1">
-                      <p className="text-gray-600 text-center leading-relaxed text-xs md:text-sm">{member.description}</p>
-                      <p className="text-gray-700 text-center font-medium text-xs md:text-sm">{member.achievement}</p>
-                    </div>
-
-                    {/* Read More Button - Now properly positioned at bottom */}
-                    <div className="mt-4 md:mt-6 text-center pt-4">
-                      <Button
-                        onClick={() => handleReadMore(member.id)}
-                        className="bg-orange-500 hover:bg-orange-600 text-white font-semibold w-full px-4 py-2 rounded-lg transition-all duration-300 transform hover:scale-105 text-sm md:text-base"
-                      >
-                        Read More
-                      </Button>
-                    </div>
+                  <div className="about-team-details">
+                    <p>{member.description}</p>
+                    <p className="about-team-achievement">{member.achievement}</p>
+                    <Button className="about-read-more" onClick={() => handleReadMore(member.id)}>Read full profile <ArrowRight aria-hidden="true" /></Button>
                   </div>
                 </Card>
               ))}
+            </div>
+            <div className="about-cta">
+              <div><span className="about-cta-label">Start with a conversation</span><h2>Let’s make your next step clearer.</h2><p>Tell us what you are considering and we’ll help you explore the options.</p></div>
+              <Button className="about-primary-button" onClick={() => navigate("/session")}>Book free counselling <ArrowRight aria-hidden="true" /></Button>
             </div>
           </div>
         </section>
