@@ -214,7 +214,7 @@ const IqArenaAdminSection = () => {
               <div>
                 <CardTitle className="text-xl text-gray-900 sm:text-2xl">IQ Arena 2027 Registrations</CardTitle>
                 <CardDescription>
-                  Students who registered and paid for the quiz championship · 23 Jan 2027, Sparsh Business School, Noida
+                  Students who registered and paid for the quiz championship · 23 Jan 2027, Sparsh Global Business School, Noida
                 </CardDescription>
               </div>
             </div>

@@ -7,7 +7,6 @@ import {
   BriefcaseBusiness,
   Cpu,
   GraduationCap,
-  HeartPulse,
   MessageSquareText,
   Palette,
   Phone,
@@ -32,7 +31,7 @@ function HomeHero() {
       </picture>
       <div className="container">
         <div className="content">
-          <span className="pill">Admissions 2027 open · Free counselling</span>
+          <span className="pill">Mentorship Open 2027 batch</span>
           <h1>The right course.<br /><span>The right college.</span></h1>
           <p className="lead">Free counselling, the EM-MAT test and one-to-one mentors to help you get admission with confidence.</p>
           <div className="ctas">
@@ -52,9 +51,9 @@ function HomeHero() {
       </div>
       <div className="hero-stats">
         <div className="container"><div className="bar">
-          <div><b>27</b><span>Students placed in 2026</span></div>
+          <div><b>50+</b><span>Students placed in 2026</span></div>
           <div><b>Tier 1 &amp; 2</b><span>B-schools they joined</span></div>
-          <div><b>26+</b><span>Courses we guide for</span></div>
+          <div><b>21</b><span>Courses we guide for</span></div>
           <div><b>3</b><span>Branches: Bhopal, Pune, Noida</span></div>
         </div></div>
       </div>
@@ -111,13 +110,13 @@ function PopularCourses() {
   const [expanded, setExpanded] = useState(false);
   const courses = [
     ["MBA", BriefcaseBusiness], ["PGDM", BarChart3], ["BBA", BarChart3], ["B.Tech", Cpu],
-    ["BBA-LLB", Scale], ["Design", Palette], ["BCA", Cpu], ["BSc Nursing", HeartPulse],
+    ["BBA-LLB", Scale], ["Design", Palette], ["BCA", Cpu],
   ] as const;
 
   return (
     <section id="courses">
       <div className="container">
-        <div className="head"><span className="eyebrow">Courses</span><h2>Popular courses</h2><p>We guide students across 26+ undergraduate and postgraduate programs.</p></div>
+        <div className="head"><span className="eyebrow">Courses</span><h2>Popular courses</h2><p>We guide students across 21 undergraduate and postgraduate programs.</p></div>
         <div className={`chips${expanded ? " expanded" : ""}`}>
           {courses.map(([name, Icon]) => <Link to="/courses" className="chip" key={name}><span className="ci"><Icon aria-hidden="true" /></span>{name}</Link>)}
         </div>

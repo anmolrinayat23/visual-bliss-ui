@@ -13,9 +13,11 @@ import { isAxiosError } from "axios";
 import api from "@/lib/api";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import IqArenaBatchSlider from "@/components/iq-arena/IqArenaBatchSlider";
 import IqArenaReviews from "@/components/iq-arena/IqArenaReviews";
+import { IQ_EVENTS, track } from "@/lib/tracking";
 import {
-  AUTH_REDIRECT_PATH, FAQS, IQ_ARENA, PERKS_V2, PRIZE_FACTS, REGISTER_PATH, ROUND_TABS, TERMS_PATH, TICKER, V2, VIBE_V2,
+  FAQS, IQ_ARENA, PERKS_V2, PRIZE_FACTS, REGISTER_PATH, ROUND_TABS, TERMS_PATH, TICKER, V2, VIBE_V2,
   formatINR,
 } from "@/lib/iqArena";
 
@@ -136,11 +138,14 @@ const useConfettiRegister = () => {
   const navigate = useNavigate();
   const reduce = useReducedMotion();
   const [burst, setBurst] = useState<{ x: number; y: number; id: number } | null>(null);
-  const go = () => {
-    const token = localStorage.getItem("token");
-    navigate(token ? REGISTER_PATH : AUTH_REDIRECT_PATH);
-  };
+  // Registration no longer needs a login: every Register button goes straight to the form.
+  const go = () => navigate(REGISTER_PATH);
   const onRegister = (e: MouseEvent<HTMLElement>) => {
+    const el = e.currentTarget;
+    track(IQ_EVENTS.registerClick, {
+      button_text: (el.getAttribute("aria-label") || el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 80),
+      page: "iq-arena",
+    });
     if (reduce) return go();
     const r = e.currentTarget.getBoundingClientRect();
     setBurst({ x: r.left + r.width / 2, y: r.top + r.height / 2, id: Date.now() });
@@ -289,9 +294,9 @@ const Hero = ({
               style={{ ...gradientBorder(), border: "2px solid transparent", boxShadow: "0 10px 24px -14px rgba(255,106,19,0.5)" }}
             >
               <div className="flex h-9 w-[78px] items-center justify-center gap-1 rounded-lg bg-white ring-1 ring-slate-100 sm:h-10 sm:w-[88px]">
-                <img src="/iq-arena/educate-me-logo.webp" alt="Educate Me" className="h-6 w-auto object-contain sm:h-7" />
+                <img src="/iq-arena-assets/educate-me-logo.webp" alt="Educate Me" className="h-6 w-auto object-contain sm:h-7" />
                 <span className="font-anton text-sm leading-none" style={{ color: C.orange }}>×</span>
-                <img src="/iq-arena/career-critics-logo.webp" alt="Career Critics" className="h-6 w-auto object-contain sm:h-7" />
+                <img src="/iq-arena-assets/career-critics-logo.webp" alt="Career Critics" className="h-6 w-auto object-contain sm:h-7" />
               </div>
               <div className="min-w-0 leading-tight">
                 <p className="text-[9px] font-bold uppercase tracking-[0.18em] sm:text-[10px]" style={{ color: C.orange }}>Presented by</p>
@@ -301,11 +306,11 @@ const Hero = ({
               </div>
               <div className="col-span-2 my-1.5 h-px bg-slate-200" />
               <div className="flex h-9 w-[78px] items-center justify-center rounded-lg bg-white px-1.5 ring-1 ring-slate-100 sm:h-10 sm:w-[88px]">
-                <img src="/iq-arena/sparsh-logo.webp" alt="Sparsh Global Business School" className="max-h-6 w-auto max-w-full object-contain sm:max-h-7" />
+                <img src="/iq-arena-assets/sparsh-logo.webp" alt="Sparsh Global Business School" className="max-h-6 w-auto max-w-full object-contain sm:max-h-7" />
               </div>
               <div className="min-w-0 leading-tight">
                 <p className="text-[9px] font-bold uppercase tracking-[0.18em] sm:text-[10px]" style={{ color: C.orange }}>Hosted by</p>
-                <p className="text-xs font-bold sm:text-sm" style={{ color: C.navy }}>{IQ_ARENA.venue}</p>
+                <p className="text-xs font-bold sm:text-sm" style={{ color: C.navy }}>Sparsh Global Business School, Noida</p>
               </div>
             </div>
             <div className="relative pr-6 sm:pr-10">
@@ -713,7 +718,7 @@ const IqArena = () => {
     const previous = meta?.getAttribute("content");
     meta?.setAttribute(
       "content",
-      `IQ Arena 2027 by Educate Me and Career Critics: 5 rounds, ${formatINR(IQ_ARENA.prizePool)} in cash prizes and a fun-loving experience for every participant. 23 January 2027 at Sparsh Business School, Noida. Register for ${formatINR(IQ_ARENA.registrationFee)}.`,
+      `IQ Arena 2027 by Educate Me and Career Critics: 5 rounds, ${formatINR(IQ_ARENA.prizePool)} in cash prizes and a fun-loving experience for every participant. 23 January 2027 at Sparsh Global Business School, Noida. Register for ${formatINR(IQ_ARENA.registrationFee)}.`,
     );
     return () => { if (meta && previous) meta.setAttribute("content", previous); };
   }, []);
@@ -791,6 +796,9 @@ const IqArena = () => {
             </div>
           </div>
         </section>
+
+        {/* 3b. 2026 batch: real students at top institutes, drag-to-scroll trust strip */}
+        <IqArenaBatchSlider />
 
         {/* 4. Fun for every participant */}
         <section id="merch" className="scroll-mt-40 py-10 sm:py-14">

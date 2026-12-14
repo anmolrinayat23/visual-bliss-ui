@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { isAxiosError } from "axios";
 import {
@@ -17,9 +17,10 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Countdown, IqArenaTerms } from "@/components/iq-arena/ArenaShared";
 import { C, G, Grain, Note, gradientBorder } from "@/components/iq-arena/v2Theme";
 import {
-  AUTH_REDIRECT_PATH, COLLEGE_YEAR_OPTIONS, ENTRANCE_EXAM_OPTIONS, GENDER_OPTIONS, GRADUATION_YEAR_OPTIONS,
+  COLLEGE_YEAR_OPTIONS, ENTRANCE_EXAM_OPTIONS, GENDER_OPTIONS, GRADUATION_YEAR_OPTIONS,
   INDIAN_STATES, IQ_ARENA, MASTERS_AIM_OPTIONS, formatINR,
 } from "@/lib/iqArena";
+import { IQ_EVENTS, track, trackForm, trackPurchaseOnce } from "@/lib/tracking";
 
 declare global {
   interface Window {
@@ -85,6 +86,21 @@ const EMPTY_FORM: FormState = {
   offlineEventAccepted: false, termsAccepted: false,
 };
 
+// Readable names for the form-progress events (field names only, never the values).
+const FIELD_LABELS: Record<keyof FormState, string> = {
+  name: "Full name", email: "Email", mobile: "Mobile", gender: "Gender", city: "City", state: "State",
+  collegeYear: "College year", graduationYear: "Graduation year", graduationStream: "Graduation stream",
+  cgpa10: "10th CGPA", cgpa12: "12th CGPA", mastersAim: "Master's aim", mastersAimOther: "Master's aim (other)",
+  entranceExam: "Entrance exam", entranceExamOther: "Entrance exam (other)",
+  offlineEventAccepted: "Offline event checkbox", termsAccepted: "Terms checkbox",
+};
+const FIELD_SECTION: Partial<Record<keyof FormState, number>> = {
+  collegeYear: 2, graduationYear: 2, graduationStream: 2, cgpa10: 2, cgpa12: 2,
+  mastersAim: 3, mastersAimOther: 3, entranceExam: 3, entranceExamOther: 3,
+  offlineEventAccepted: 4, termsAccepted: 4,
+};
+const isFilled = (v: unknown) => (typeof v === "boolean" ? v : String(v ?? "").trim() !== "");
+
 const FIELD_ORDER: (keyof FormState)[] = [
   "name", "email", "mobile", "gender", "city", "state",
   "collegeYear", "graduationYear", "graduationStream", "cgpa10", "cgpa12",
@@ -92,7 +108,37 @@ const FIELD_ORDER: (keyof FormState)[] = [
   "offlineEventAccepted", "termsAccepted",
 ];
 
-const authHeaders = () => ({ headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } });
+// Registration works without a login. If the student is logged in, send the token so the
+// registration is linked to their account and their details are pre-filled.
+const authHeaders = () => {
+  const token = localStorage.getItem("token");
+  return token && token !== "null" && token !== "undefined"
+    ? { headers: { Authorization: `Bearer ${token}` } }
+    : {};
+};
+
+// The registration this browser tab created, plus the secret key that lets a guest pay for it
+// and check its status. Kept in sessionStorage so a page refresh after paying still finds it.
+interface Checkout {
+  registrationId: string;
+  clientKey?: string;
+}
+const CHECKOUT_KEY = "iq_arena_checkout";
+const loadCheckout = (): Checkout | null => {
+  try {
+    const c = JSON.parse(sessionStorage.getItem(CHECKOUT_KEY) || "null");
+    return c?.registrationId ? c : null;
+  } catch {
+    return null;
+  }
+};
+const saveCheckout = (c: Checkout) => {
+  try {
+    sessionStorage.setItem(CHECKOUT_KEY, JSON.stringify(c));
+  } catch {
+    /* ignore */
+  }
+};
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const isValidCgpa = (v: string) => v.trim() !== "" && !isNaN(Number(v)) && Number(v) >= 0 && Number(v) <= 10;
@@ -467,7 +513,6 @@ const SuccessView = ({ registration }: { registration: Registration }) => {
 // ─────────────────────────────────────────── page
 
 const IqArenaRegister = () => {
-  const navigate = useNavigate();
   const [stage, setStage] = useState<Stage>("loading");
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [errors, setErrors] = useState<Errors>({});
@@ -481,15 +526,42 @@ const IqArenaRegister = () => {
     testMode: false,
   });
   const paidRef = useRef(false);
+  const checkoutRef = useRef<Checkout | null>(loadCheckout());
+  const formViewTracked = useRef(false);
+  // Form-progress tracking: which fields were filled, the last one touched, and whether it was submitted.
+  const progress = useRef({ started: false, filled: new Set<keyof FormState>(), last: "" as keyof FormState | "", submitted: false, sent: false });
+  const formRef = useRef(form);
+  formRef.current = form;
 
+  // "Form abandoned": the student started filling the form but left without submitting it.
+  useEffect(() => {
+    const sendAbandoned = () => {
+      const p = progress.current;
+      if (!p.started || p.submitted || p.sent) return;
+      p.sent = true;
+      const f = formRef.current;
+      const relevant = FIELD_ORDER.filter(
+        (k) => (k !== "mastersAimOther" || f.mastersAim === "Other") && (k !== "entranceExamOther" || f.entranceExam === "Other"),
+      );
+      trackForm(IQ_EVENTS.formAbandoned, {
+        fields_filled: relevant.filter((k) => isFilled(f[k])).length,
+        fields_total: relevant.length,
+        last_field: p.last ? FIELD_LABELS[p.last] : "",
+        last_section: p.last ? FIELD_SECTION[p.last] ?? 1 : 0,
+        missing_fields: relevant.filter((k) => !isFilled(f[k])).map((k) => FIELD_LABELS[k]).join(", "),
+      });
+    };
+    const onHide = () => { if (document.visibilityState === "hidden") sendAbandoned(); };
+    window.addEventListener("pagehide", sendAbandoned);
+    document.addEventListener("visibilitychange", onHide);
+    return () => {
+      window.removeEventListener("pagehide", sendAbandoned);
+      document.removeEventListener("visibilitychange", onHide);
+      sendAbandoned(); // leaving the page inside the site (e.g. "Back to IQ Arena")
+    };
+  }, []);
   useEffect(() => {
     document.title = "Register — IQ Arena 2027 | Educate Me";
-
-    const token = localStorage.getItem("token");
-    if (!token) {
-      navigate(AUTH_REDIRECT_PATH, { replace: true });
-      return;
-    }
 
     let base = EMPTY_FORM;
     try {
@@ -505,11 +577,15 @@ const IqArenaRegister = () => {
     }
     setForm(base);
 
-    api
-      .get("/user/iq-arena/me", authHeaders())
-      .then(({ data }) => {
-        if (data.fees) setFees((f) => ({ ...f, ...data.fees }));
-        const reg: Registration | null = data.registration;
+    const saved = checkoutRef.current;
+    const savedStatus = saved
+      ? api.post("/user/iq-arena/status", saved, authHeaders()).then(({ data }) => data.registration).catch(() => null)
+      : Promise.resolve(null);
+
+    Promise.all([api.get("/user/iq-arena/me", authHeaders()).then(({ data }) => data).catch(() => null), savedStatus])
+      .then(([me, savedReg]: [{ fees?: typeof fees; registration?: Registration | null } | null, Registration | null]) => {
+        if (me?.fees) setFees((f) => ({ ...f, ...me.fees }));
+        const reg: Registration | null = me?.registration?.paymentStatus === "completed" ? me.registration : savedReg || me?.registration || null;
         if (reg?.paymentStatus === "completed") {
           setRegistration(reg);
           setStage("success");
@@ -517,22 +593,33 @@ const IqArenaRegister = () => {
         }
         if (reg) setForm(formFromRegistration(reg, base));
         setStage("form");
-      })
-      .catch((err) => {
-        if (err.response?.status === 401) {
-          toast.error("Your session has expired. Please log in again.");
-          navigate(AUTH_REDIRECT_PATH, { replace: true });
-          return;
-        }
-        setStage("form");
       });
-  }, [navigate]);
+  }, []);
 
   useEffect(() => {
     if (stage === "success" || stage === "unverified") window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [stage]);
+    // "Add to cart": the registration form is shown (once per visit).
+    if (stage === "form" && !formViewTracked.current) {
+      formViewTracked.current = true;
+      track(IQ_EVENTS.addToCart, { value: fees.totalPayable });
+    }
+  }, [stage, fees.totalPayable]);
 
   const update = <K extends keyof FormState>(key: K, value: FormState[K]) => {
+    const p = progress.current;
+    p.last = key;
+    if (!p.started) {
+      p.started = true;
+      trackForm(IQ_EVENTS.formStart, { first_field: FIELD_LABELS[key] });
+    }
+    if (isFilled(value) && !p.filled.has(key)) {
+      p.filled.add(key);
+      trackForm(IQ_EVENTS.formField, {
+        field_name: FIELD_LABELS[key],
+        field_section: FIELD_SECTION[key] ?? 1,
+        fields_filled_so_far: p.filled.size,
+      });
+    }
     setForm((f) => ({ ...f, [key]: value }));
     setErrors((prev) => {
       if (!prev[key]) return prev;
@@ -542,18 +629,21 @@ const IqArenaRegister = () => {
     });
   };
 
-  const showSuccess = (reg: Registration) => {
+  const showSuccess = (reg: Registration, justPaid = false) => {
     setRegistration(reg);
     setStage("success");
+    if (justPaid) trackPurchaseOnce(reg.registrationNumber, reg.amountPaid ?? fees.totalPayable);
   };
 
   const pollForConfirmation = async () => {
     for (let i = 0; i < 6; i++) {
       await sleep(3000);
       try {
-        const { data } = await api.get("/user/iq-arena/me", authHeaders());
+        const { data } = checkoutRef.current
+          ? await api.post("/user/iq-arena/status", checkoutRef.current, authHeaders())
+          : await api.get("/user/iq-arena/me", authHeaders());
         if (data.registration?.paymentStatus === "completed") {
-          showSuccess(data.registration);
+          showSuccess(data.registration, true);
           return true;
         }
       } catch {
@@ -571,13 +661,14 @@ const IqArenaRegister = () => {
         "/user/iq-arena/confirm-payment",
         {
           registrationId,
+          clientKey: checkoutRef.current?.clientKey,
           razorpay_order_id: response.razorpay_order_id,
           razorpay_payment_id: response.razorpay_payment_id,
           razorpay_signature: response.razorpay_signature,
         },
         authHeaders()
       );
-      showSuccess(data.registration);
+      showSuccess(data.registration, true);
     } catch {
       // The Razorpay webhook may still confirm it server-side; give it a few seconds.
       const confirmed = await pollForConfirmation();
@@ -603,6 +694,7 @@ const IqArenaRegister = () => {
         confirm_close: true,
         ondismiss: () => {
           if (paidRef.current) return;
+          track(IQ_EVENTS.checkoutAbandoned, { value: order.payableAmount, reason: "closed" });
           setStage("form");
           toast("Payment not completed", {
             description: "Your details are saved. You can complete the payment anytime.",
@@ -611,9 +703,11 @@ const IqArenaRegister = () => {
       },
     });
     rzp.on("payment.failed", (resp: RazorpayFailure) => {
+      track(IQ_EVENTS.checkoutAbandoned, { value: order.payableAmount, reason: "payment_failed" });
       toast.error(resp?.error?.description || "Payment failed. Please try again.");
     });
     rzp.open();
+    track(IQ_EVENTS.beginCheckout, { value: order.payableAmount });
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -631,6 +725,8 @@ const IqArenaRegister = () => {
       return;
     }
 
+    progress.current.submitted = true;
+    track(IQ_EVENTS.formSubmit, { value: fees.totalPayable });
     setStage("processing");
     try {
       const payload = {
@@ -645,18 +741,15 @@ const IqArenaRegister = () => {
       };
       const { data: regRes } = await api.post("/user/iq-arena/register", payload, authHeaders());
       const registrationId = regRes.registration._id;
-      const { data: orderRes } = await api.post("/user/iq-arena/create-order", { registrationId }, authHeaders());
+      checkoutRef.current = { registrationId, clientKey: regRes.clientKey };
+      saveCheckout(checkoutRef.current);
+      const { data: orderRes } = await api.post("/user/iq-arena/create-order", checkoutRef.current, authHeaders());
       openCheckout(orderRes, registrationId);
     } catch (err) {
       const res = isAxiosError(err) ? err.response : undefined;
       if (res?.status === 409 && res.data?.alreadyRegistered && res.data.registration) {
         toast.success("You're already registered for IQ Arena 2027!");
         showSuccess(res.data.registration);
-        return;
-      }
-      if (res?.status === 401) {
-        toast.error("Your session has expired. Please log in again.");
-        navigate(AUTH_REDIRECT_PATH);
         return;
       }
       toast.error(res?.data?.message || "Something went wrong. Please try again.");
@@ -1129,9 +1222,9 @@ const IqArenaRegister = () => {
                     <div className="rounded-[22px] bg-white p-5 shadow-sm ring-1 ring-slate-200">
                       <p className="text-[10px] font-bold uppercase tracking-[0.2em]" style={{ color: C.orange }}>Presented by</p>
                       <div className="mt-3 flex items-center gap-3">
-                        <img src="/iq-arena/educate-me-logo.webp" alt={IQ_ARENA.organizer} className="h-10 w-auto object-contain" />
+                        <img src="/iq-arena-assets/educate-me-logo.webp" alt={IQ_ARENA.organizer} className="h-10 w-auto object-contain" />
                         <span className="font-anton text-lg" style={{ color: C.orange }}>×</span>
-                        <img src="/iq-arena/career-critics-logo.webp" alt={IQ_ARENA.collaborationPartner} className="h-10 w-auto object-contain" />
+                        <img src="/iq-arena-assets/career-critics-logo.webp" alt={IQ_ARENA.collaborationPartner} className="h-10 w-auto object-contain" />
                       </div>
                       <p className="mt-3 text-xs leading-relaxed text-slate-500">
                         <span className="font-semibold" style={{ color: C.navy }}>{IQ_ARENA.organizer}</span> · In association

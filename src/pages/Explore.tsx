@@ -1,17 +1,39 @@
-import { useState } from "react";
-import { motion } from "framer-motion";
+import { useMemo, useState, type CSSProperties } from "react";
+import { Link } from "react-router-dom";
+import {
+  ArrowDown,
+  ArrowRight,
+  BookMarked,
+  BookOpen,
+  Brain,
+  GraduationCap,
+  Lightbulb,
+  MessageSquare,
+  Search,
+  Sparkles,
+  TrendingUp,
+  Users,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import AnnouncementPopup from "@/components/AnnouncementPopup";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BookOpen, Brain, MessageSquare, TrendingUp, Users, Lightbulb, BookMarked, GraduationCap } from "lucide-react";
+import "./Explore.css";
 
-const bookCategories = [
+type BookCategory = {
+  id: string;
+  title: string;
+  icon: LucideIcon;
+  color: string;
+  books: { title: string; author: string; note?: string }[];
+};
+
+const bookCategories: BookCategory[] = [
   {
     id: "personal-growth",
-    title: "Personal Growth & Mindset",
+    title: "Personal growth",
     icon: Brain,
+    color: "#f26b1d",
     books: [
       { title: "Atomic Habits", author: "James Clear" },
       { title: "The 7 Habits of Highly Effective People", author: "Stephen R. Covey" },
@@ -20,8 +42,9 @@ const bookCategories = [
   },
   {
     id: "communication",
-    title: "Communication & Soft Skills",
+    title: "Communication & soft skills",
     icon: MessageSquare,
+    color: "#6257c8",
     books: [
       { title: "How to Win Friends and Influence People", author: "Dale Carnegie" },
       { title: "The Art of Public Speaking", author: "Dale Carnegie" },
@@ -30,8 +53,9 @@ const bookCategories = [
   },
   {
     id: "business",
-    title: "Business, Economics & Management",
+    title: "Business & management",
     icon: TrendingUp,
+    color: "#167d73",
     books: [
       { title: "Rich Dad Poor Dad", author: "Robert Kiyosaki" },
       { title: "The Lean Startup", author: "Eric Ries" },
@@ -40,8 +64,9 @@ const bookCategories = [
   },
   {
     id: "leadership",
-    title: "Leadership & Inspiration",
+    title: "Leadership & inspiration",
     icon: Users,
+    color: "#b84c69",
     books: [
       { title: "Wings of Fire", author: "Dr. A.P.J. Abdul Kalam" },
       { title: "Leaders Eat Last", author: "Simon Sinek" },
@@ -50,8 +75,9 @@ const bookCategories = [
   },
   {
     id: "critical-thinking",
-    title: "Critical Thinking & General Awareness",
+    title: "Ideas & critical thinking",
     icon: Lightbulb,
+    color: "#b07811",
     books: [
       { title: "Sapiens: A Brief History of Humankind", author: "Yuval Noah Harari" },
       { title: "Thinking, Fast and Slow", author: "Daniel Kahneman" },
@@ -60,8 +86,9 @@ const bookCategories = [
   },
   {
     id: "literature",
-    title: "Literature & Classics",
+    title: "Literature & classics",
     icon: BookMarked,
+    color: "#386d9f",
     books: [
       { title: "To Kill a Mockingbird", author: "Harper Lee" },
       { title: "1984", author: "George Orwell" },
@@ -70,250 +97,187 @@ const bookCategories = [
   },
   {
     id: "course-relevant",
-    title: "Course-Relevant (Optional Picks)",
+    title: "Course-related reading",
     icon: GraduationCap,
+    color: "#ad5a30",
     books: [
-      { title: "The Art of Computer Programming", author: "Donald Knuth", note: "CS students" },
-      { title: "Anatomy & Physiology Made Easy", author: "Elaine N. Marieb", note: "BPT/Bio students" },
-      { title: "The Elements of Style", author: "William Strunk Jr. & E.B. White", note: "Arts/BA students" },
-      { title: "Fountainhead", author: "Ayn Rand", note: "Architecture/Design inspiration" },
+      { title: "The Art of Computer Programming", author: "Donald Knuth", note: "Computing" },
+      { title: "Anatomy & Physiology Made Easy", author: "Elaine N. Marieb", note: "Biology" },
+      { title: "The Elements of Style", author: "William Strunk Jr. & E.B. White", note: "Arts & writing" },
+      { title: "The Fountainhead", author: "Ayn Rand", note: "Architecture & design" },
     ],
   },
 ];
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-    },
-  },
+const totalBooks = bookCategories.reduce((total, category) => total + category.books.length, 0);
+
+type ExploreProps = {
+  showFooter?: boolean;
 };
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.5,
-    },
-  },
-};
+const Explore = ({ showFooter = true }: ExploreProps) => {
+  const [activeCategory, setActiveCategory] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
 
-const Explore = () => {
-  const [activeTab, setActiveTab] = useState("books");
+  const visibleCategories = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+
+    return bookCategories
+      .filter((category) => activeCategory === "all" || category.id === activeCategory)
+      .map((category) => ({
+        ...category,
+        books: category.books.filter((book) =>
+          !query || `${book.title} ${book.author} ${book.note ?? ""}`.toLowerCase().includes(query),
+        ),
+      }))
+      .filter((category) => category.books.length > 0);
+  }, [activeCategory, searchQuery]);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="explore-page">
       <AnnouncementPopup />
       <Header />
-      
-      {/* Hero Section */}
-      <section className="relative pt-32 pb-20 overflow-hidden bg-gradient-to-br from-hero-dark via-primary/5 to-background">
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,hsl(var(--primary)/0.3)_0%,transparent_50%)]" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,hsl(var(--primary)/0.2)_0%,transparent_50%)]" />
-        </div>
-        
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          className="container mx-auto px-4 relative z-10"
-        >
-          <div className="max-w-4xl mx-auto text-center">
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              className="inline-block mb-6"
-            >
-              <div className="bg-gradient-to-r from-primary to-primary/80 p-4 rounded-2xl shadow-glow">
-                <BookOpen className="w-16 h-16 text-primary-foreground animate-pulse-ring" />
+
+      <main>
+        <section className="explore-hero" aria-labelledby="explore-title">
+          <div className="explore-shell explore-hero-grid">
+            <div className="explore-hero-copy">
+              <span className="explore-eyebrow"><Sparkles aria-hidden="true" /> Ideas for your next chapter</span>
+              <h1 id="explore-title">Find a little inspiration for <span>what comes next.</span></h1>
+              <p>Thoughtful reads to build confidence, discover fresh ideas and see your options from a new angle.</p>
+              <div className="explore-hero-actions">
+                <a className="explore-button explore-button-primary" href="#reading-list">
+                  Browse the reading list <ArrowDown aria-hidden="true" />
+                </a>
+                <Link className="explore-text-link" to="/session">
+                  Talk to a counsellor <ArrowRight aria-hidden="true" />
+                </Link>
               </div>
-            </motion.div>
-            
-            <h1 className="text-4xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-primary via-primary to-primary/80 bg-clip-text text-transparent animate-gradient-flow bg-[length:200%_auto]">
-              Discover Curated Resources
-            </h1>
-            <p className="text-xl md:text-2xl text-muted-foreground mb-4">
-              For Personal Growth, Skill Enhancement & Academic Readiness
-            </p>
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.5 }}
-              className="text-lg text-foreground/80 max-w-3xl mx-auto leading-relaxed"
-            >
-              At Educate-Me, we believe true success begins with preparation. Our exclusive pre-joining 
-              resources are thoughtfully designed to help you elevate your knowledge, refine your skills, 
-              and build the confidence needed to excel in your academic journey.
-            </motion.p>
+              <div className="explore-hero-note">
+                <BookOpen aria-hidden="true" />
+                <span><strong>{totalBooks} selected reads</strong> across {bookCategories.length} themes</span>
+              </div>
+            </div>
+
+            <div className="explore-hero-visual">
+              <img
+                src="/home-design/hero-full.jpg"
+                alt="Students sharing ideas during a guidance session"
+                fetchPriority="high"
+              />
+              <div className="explore-photo-shade" />
+              <div className="explore-photo-label">
+                <span>Curiosity opens doors</span>
+                <strong>One good idea can change your perspective.</strong>
+              </div>
+              <div className="explore-floating-card">
+                <span className="explore-floating-icon"><BookMarked aria-hidden="true" /></span>
+                <span><small>A place to start</small><strong>Pick a theme. Find a new favourite.</strong></span>
+              </div>
+            </div>
           </div>
-        </motion.div>
+        </section>
 
-        {/* Floating decorative elements */}
-        <div className="absolute top-20 left-10 w-20 h-20 bg-primary/10 rounded-full blur-xl animate-float" />
-        <div className="absolute bottom-20 right-10 w-32 h-32 bg-primary/10 rounded-full blur-xl animate-float-delayed" />
-      </section>
+        <section className="explore-library" id="reading-list" aria-labelledby="reading-list-title">
+          <div className="explore-shell">
+            <div className="explore-library-heading">
+              <div>
+                <span className="explore-section-kicker">A reading list for curious minds</span>
+                <h2 id="reading-list-title">Explore by interest.</h2>
+                <p>Choose a theme or search the titles to find something that speaks to you.</p>
+              </div>
+              <label className="explore-search">
+                <Search aria-hidden="true" />
+                <span className="sr-only">Search books and authors</span>
+                <input
+                  type="search"
+                  placeholder="Search books or authors"
+                  value={searchQuery}
+                  onChange={(event) => setSearchQuery(event.target.value)}
+                />
+              </label>
+            </div>
 
-      {/* Main Content */}
-      <section className="py-20 bg-gradient-to-b from-background to-vision-bg">
-        <div className="container mx-auto px-4">
-          <Tabs value={activeTab} onValueChange={setActiveTab} className="max-w-7xl mx-auto">
-            <TabsList className="grid w-full max-w-md mx-auto grid-cols-2 mb-12 bg-muted/50 p-1">
-              <TabsTrigger 
-                value="books" 
-                className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary data-[state=active]:to-primary/80 data-[state=active]:text-primary-foreground transition-all duration-300"
+            <div className="explore-filters" aria-label="Filter reading themes">
+              <button
+                className={activeCategory === "all" ? "is-active" : ""}
+                type="button"
+                aria-pressed={activeCategory === "all"}
+                onClick={() => setActiveCategory("all")}
               >
-                <BookOpen className="w-4 h-4 mr-2" />
-                Popular Books
-              </TabsTrigger>
-              <TabsTrigger 
-                value="prep" 
-                className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary data-[state=active]:to-primary/80 data-[state=active]:text-primary-foreground transition-all duration-300"
-              >
-                <GraduationCap className="w-4 h-4 mr-2" />
-                Prep Materials
-              </TabsTrigger>
-            </TabsList>
+                All themes <span>{bookCategories.length}</span>
+              </button>
+              {bookCategories.map((category) => (
+                <button
+                  className={activeCategory === category.id ? "is-active" : ""}
+                  key={category.id}
+                  type="button"
+                  aria-pressed={activeCategory === category.id}
+                  onClick={() => setActiveCategory(category.id)}
+                >
+                  {category.title}
+                </button>
+              ))}
+            </div>
 
-            <TabsContent value="books" className="mt-0">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-                className="mb-12 text-center"
-              >
-                <h2 className="text-3xl font-bold mb-4 text-foreground">
-                  Popular Books to Read
-                </h2>
-                <p className="text-lg text-muted-foreground italic">
-                  (Actually you have to Read, And Learn)
-                </p>
-                <p className="text-base text-foreground/80 mt-4 max-w-3xl mx-auto">
-                  Immerse yourself in a curated selection of influential books that broaden perspectives, 
-                  spark innovative thinking, and nurture leadership qualities — giving you a distinct 
-                  intellectual edge even before your first class.
-                </p>
-              </motion.div>
-
-              <motion.div
-                variants={containerVariants}
-                initial="hidden"
-                animate="visible"
-                className="grid md:grid-cols-2 lg:grid-cols-3 gap-6"
-              >
-                {bookCategories.map((category, index) => {
+            {visibleCategories.length > 0 ? (
+              <div className="explore-book-grid" aria-live="polite">
+                {visibleCategories.map((category) => {
                   const Icon = category.icon;
+
                   return (
-                    <motion.div key={category.id} variants={itemVariants}>
-                      <Card className="h-full group hover:shadow-hover transition-all duration-300 border-primary/20 hover:border-primary/50 bg-gradient-to-br from-card to-primary/5">
-                        <CardHeader>
-                          <div className="flex items-center gap-3 mb-2">
-                            <div className="p-2 bg-gradient-to-br from-primary to-primary/80 rounded-lg shadow-glow group-hover:scale-110 transition-transform duration-300">
-                              <Icon className="w-6 h-6 text-primary-foreground" />
-                            </div>
-                            <CardTitle className="text-xl group-hover:text-primary transition-colors duration-300">
-                              {category.title}
-                            </CardTitle>
-                          </div>
-                        </CardHeader>
-                        <CardContent>
-                          <ul className="space-y-3">
-                            {category.books.map((book, bookIndex) => (
-                              <motion.li
-                                key={bookIndex}
-                                initial={{ opacity: 0, x: -20 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                transition={{ delay: index * 0.1 + bookIndex * 0.05 }}
-                                className="group/item"
-                              >
-                                <div className="flex items-start gap-2 p-2 rounded-lg hover:bg-primary/10 transition-colors duration-200">
-                                  <div className="mt-1.5 w-1.5 h-1.5 rounded-full bg-primary group-hover/item:scale-150 transition-transform duration-200" />
-                                  <div className="flex-1">
-                                    <p className="font-semibold text-foreground group-hover/item:text-primary transition-colors duration-200">
-                                      {book.title}
-                                    </p>
-                                    <p className="text-sm text-muted-foreground">{book.author}</p>
-                                    {book.note && (
-                                      <p className="text-xs text-primary/70 italic mt-1">({book.note})</p>
-                                    )}
-                                  </div>
-                                </div>
-                              </motion.li>
-                            ))}
-                          </ul>
-                        </CardContent>
-                      </Card>
-                    </motion.div>
+                    <article
+                      className="explore-theme-card"
+                      key={category.id}
+                      style={{ "--theme-color": category.color } as CSSProperties}
+                    >
+                      <div className="explore-card-heading">
+                        <span className="explore-theme-icon"><Icon aria-hidden="true" /></span>
+                        <span className="explore-theme-count">{category.books.length} {category.books.length === 1 ? "book" : "books"}</span>
+                      </div>
+                      <h3>{category.title}</h3>
+                      <ul>
+                        {category.books.map((book, index) => (
+                          <li key={book.title}>
+                            <span className="explore-book-number">{String(index + 1).padStart(2, "0")}</span>
+                            <span className="explore-book-info">
+                              <strong>{book.title}</strong>
+                              <span>{book.author}{book.note ? ` · ${book.note}` : ""}</span>
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </article>
                   );
                 })}
-              </motion.div>
-            </TabsContent>
+              </div>
+            ) : (
+              <div className="explore-empty" role="status">
+                <Search aria-hidden="true" />
+                <strong>No books found</strong>
+                <span>Try a different title, author or theme.</span>
+                <button type="button" onClick={() => { setSearchQuery(""); setActiveCategory("all"); }}>
+                  Clear search
+                </button>
+              </div>
+            )}
 
-            <TabsContent value="prep" className="mt-0">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-                className="text-center max-w-4xl mx-auto"
-              >
-                <div className="inline-block mb-8">
-                  <div className="bg-gradient-to-r from-primary to-primary/80 p-6 rounded-2xl shadow-glow">
-                    <GraduationCap className="w-20 h-20 text-primary-foreground animate-float" />
-                  </div>
-                </div>
-                
-                <h2 className="text-3xl font-bold mb-6 text-foreground">
-                  Course-Wise Pre-Joining Prep Materials
-                </h2>
-                <p className="text-lg text-foreground/80 leading-relaxed">
-                  Access meticulously developed course-specific materials that introduce key concepts, 
-                  enhance academic readiness, and familiarize you with the learning environment of top 
-                  private universities. Step in prepared, confident, and ready to lead.
-                </p>
-                
-                <Card className="mt-12 border-primary/30 bg-gradient-to-br from-primary/5 to-card">
-                  <CardHeader>
-                    <CardTitle className="text-2xl">Coming Soon</CardTitle>
-                    <CardDescription className="text-base">
-                      We're carefully curating specialized preparation materials for various courses. 
-                      These resources will help you get a head start in your chosen field.
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="grid md:grid-cols-2 gap-4 mt-4">
-                      {[
-                        "Computer Science & Engineering",
-                        "Business Administration",
-                        "Life Sciences & Biotechnology",
-                        "Arts & Humanities",
-                        "Architecture & Design",
-                        "Physiotherapy & Healthcare",
-                      ].map((course, index) => (
-                        <motion.div
-                          key={course}
-                          initial={{ opacity: 0, scale: 0.9 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          transition={{ delay: index * 0.1 }}
-                          className="p-4 rounded-lg bg-gradient-to-r from-primary/10 to-primary/5 border border-primary/20 hover:border-primary/40 transition-all duration-300 hover:shadow-hover"
-                        >
-                          <p className="font-semibold text-foreground">{course}</p>
-                        </motion.div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            </TabsContent>
-          </Tabs>
-        </div>
-      </section>
+            <div className="explore-bottom-cta">
+              <div className="explore-cta-icon"><BookOpen aria-hidden="true" /></div>
+              <div>
+                <span>Still deciding what to explore?</span>
+                <h2>Let’s talk through your next step.</h2>
+                <p>Our counsellors can help you connect your interests with a course and college plan.</p>
+              </div>
+              <Link to="/session" className="explore-button explore-button-light">
+                Book free counselling <ArrowRight aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </section>
+      </main>
 
-      <Footer />
+      {showFooter && <Footer />}
     </div>
   );
 };

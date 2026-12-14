@@ -1,4 +1,4 @@
-  "use client";
+"use client";
 
 import React, { useState } from "react";
 import axios from "axios";
@@ -226,12 +226,7 @@ const EmMat = ({ showFooter = true }) => {
 
       console.log("Saving UG application:", applicationData);
 
-      const token = localStorage.getItem('token');
-      const saveResponse = await axios.post(saveUrl, applicationData, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const saveResponse = await axios.post(saveUrl, applicationData);
 
       if (saveResponse.data.success) {
         const applicationId = saveResponse.data.application._id;
@@ -268,12 +263,7 @@ const saveUrl = `${import.meta.env.VITE_API_URL}/user/pg-applications/createpg`;
 
       console.log("Saving PG application:", applicationData);
 
-      const token = localStorage.getItem('token');
-      const saveResponse = await axios.post(saveUrl, applicationData, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const saveResponse = await axios.post(saveUrl, applicationData);
 
       if (saveResponse.data.success) {
         const applicationId = saveResponse.data.application._id;
@@ -390,7 +380,7 @@ const saveUrl = `${import.meta.env.VITE_API_URL}/user/pg-applications/createpg`;
                             type="email"
                             value={ugFormData.email}
                             onChange={(e) => handleUgChange('email', e.target.value)}
-                            placeholder="add email address"
+                            placeholder="you@example.com"
                             className="h-14 border-2 border-gray-300 focus:border-orange-500 focus:ring-2 focus:ring-orange-200 rounded-xl transition-all duration-300"
                           />
                         </div>
@@ -474,8 +464,9 @@ const saveUrl = `${import.meta.env.VITE_API_URL}/user/pg-applications/createpg`;
                             className="w-full h-14 border-2 border-gray-300 focus:border-orange-500 focus:ring-2 focus:ring-orange-200 rounded-xl transition-all duration-300 px-3 bg-white"
                           >
                             <option value="">Choose Exam Date</option>
-                            <option value="2026-05-25">25TH MAY </option>
-                               <option value="Mentorship">Mentorship</option>
+                            <option value="2026-02-01">5th April 2026</option>
+                            <option value="2026-03-08">3rd May 2026</option>
+                            <option value="2026-05-10">7th June 2026</option>
                           </select>
                         </div>
                       </div>
@@ -633,7 +624,7 @@ const saveUrl = `${import.meta.env.VITE_API_URL}/user/pg-applications/createpg`;
                             type="email"
                             value={pgFormData.email}
                             onChange={(e) => handlePgChange('email', e.target.value)}
-                            placeholder="add your email adress"
+                            placeholder="you@example.com"
                             className="h-14 border-2 border-gray-300 focus:border-orange-500 focus:ring-2 focus:ring-orange-200 rounded-xl transition-all duration-300"
                           />
                         </div>
@@ -759,9 +750,9 @@ const saveUrl = `${import.meta.env.VITE_API_URL}/user/pg-applications/createpg`;
                           className="w-full h-14 border-2 border-gray-300 focus:border-orange-500 focus:ring-2 focus:ring-orange-200 rounded-xl transition-all duration-300 px-3 bg-white"
                         >
                           <option value="">Choose Exam Date</option>
-
+                          <option value="2026-02-01">1st February 2026</option>
+                          <option value="2026-03-08">8th March 2026</option>
                           <option value="2026-05-10">10th May 2026</option>
-                            <option value="Mentorship">Mentorship</option>
                         </select>
                       </div>
 

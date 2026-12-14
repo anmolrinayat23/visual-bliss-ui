@@ -10,11 +10,11 @@ export const IQ_ARENA = {
   eventDateLabel: "23 January 2027",
   eventDay: "Saturday",
   mode: "Offline",
-  venue: "Sparsh Business School, Noida",
+  venue: "Sparsh Global Business School, Noida",
   region: "Delhi NCR",
   organizer: "Educate Me",
   collaborationPartner: "Career Critics", // shown as "In association with"
-  eventPartner: "Sparsh Business School",
+  eventPartner: "Sparsh Global Business School",
   prizePool: 90000,
   contactEmail: "admissions@educate-me.in",
   contactPhone: "7974163158",
@@ -24,10 +24,14 @@ export const REGISTER_PATH = "/iq-arena/register";
 export const AUTH_REDIRECT_PATH = `/Auth?redirect=${encodeURIComponent(REGISTER_PATH)}`;
 
 /** Official event poster in frontend/public, used on the homepage spotlight and the IQ Arena page. */
+/** Homepage poster: the client's final "Torn Poster" banner with the sponsor logos. */
 export const POSTER = {
-  src: "/iq-arena-2027-banner.jpeg",
-  width: 1600,
-  height: 900,
+  src: "/iq-arena-assets/banner-torn-poster-desktop.webp",
+  width: 1920,
+  height: 800,
+  mobileSrc: "/iq-arena-assets/banner-torn-poster-mobile.webp",
+  mobileWidth: 900,
+  mobileHeight: 1200,
   alt:
     "IQ Arena 2027 poster: The Ultimate Quiz Championship presented by Educate Me with Career Critics and " +
     "Sparsh Global Business School. 23 January 2027, Delhi NCR. 5 rounds, one champion.",
@@ -126,7 +130,7 @@ export const AFTER_PARTY = [
   { key: "campus", title: "Campus Takeover", text: "Explore the host university with a guided campus tour." },
   { key: "win", title: "The Big Win Moment", text: "Celebrate our champions at the grand award ceremony." },
   { key: "founders", title: "Founders Unplugged", text: "Got 100 questions about your Master's? Stop Googling everything! Join the founders of Career Critics & Educate Me for real conversations, honest answers, a little career reality check and a round table where no question is too awkward." },
-  { key: "dj", title: "Let the Chaos Begin!", text: "Done exercising your brains? Now it's time to let loose! Join us at Sparsh Business School for an exclusive fun-filled experience packed with crazy activities, unexpected challenges, laughter and unlimited energy. No lectures, no case studies, no academics, just pure fun. And trust us, you don't want to miss this!" },
+  { key: "dj", title: "Let the Chaos Begin!", text: "Done exercising your brains? Now it's time to let loose! Join us at Sparsh Global Business School for an exclusive fun-filled experience packed with crazy activities, unexpected challenges, laughter and unlimited energy. No lectures, no case studies, no academics, just pure fun. And trust us, you don't want to miss this!" },
 ] as const;
 
 export const FAQS = [
@@ -140,7 +144,7 @@ export const FAQS = [
   },
   {
     q: "How do I register?",
-    a: "Create an account or log in on www.educate-me.in, fill the IQ Arena registration form and complete the payment. Your registration is confirmed only after a successful payment.",
+    a: "Click Register, fill the IQ Arena registration form and complete the payment. No account or login is needed. Your registration is confirmed only after a successful payment.",
   },
   {
     q: "How much does it cost?",
@@ -156,7 +160,7 @@ export const FAQS = [
   },
   {
     q: "Can I register more than once?",
-    a: "No. Only one registration is allowed per participant (per account, email and mobile number).",
+    a: "No. Only one registration is allowed per participant (per email and mobile number).",
   },
 ] as const;
 
@@ -261,16 +265,16 @@ export const V2 = {
   showRegisteredCount: false,
 
   // Sculpture mascot, taken from the client's banner SVGs (IQ-Arena-Banners-with-Sponsor-Logos).
-  mascot: "/iq-arena/mascot-head.webp" as string | null,
+  mascot: "/iq-arena-assets/mascot-head.webp" as string | null,
   // Client photo DSC08244 (original in iq-arena-assets/client-photos).
-  kitPhoto: "/iq-arena/arena-kit.webp" as string | null,
-  // TODO(client): Sparsh campus photo, e.g. "/iq-arena/sparsh-campus.jpg".
+  kitPhoto: "/iq-arena-assets/arena-kit.webp" as string | null,
+  // TODO(client): Sparsh campus photo, e.g. "/iq-arena-assets/sparsh-campus.jpg".
   venuePhoto: null as string | null,
   // Client photos DSC08251, DSC08253, DSC08237 (originals in iq-arena-assets/client-photos).
   squadPhotos: [
-    { src: "/iq-arena/squad-1.webp", caption: "the squad is ready" },
-    { src: "/iq-arena/squad-2.webp", caption: "game faces on" },
-    { src: "/iq-arena/squad-3.webp", caption: "are you?" },
+    { src: "/iq-arena-assets/squad-1.webp", caption: "the squad is ready" },
+    { src: "/iq-arena-assets/squad-2.webp", caption: "game faces on" },
+    { src: "/iq-arena-assets/squad-3.webp", caption: "are you?" },
   ] as { src: string; caption: string }[],
   // TODO(client): 3 to 5 jury members. Square photos.
   jury: [] as { name: string; role: string; company: string; photo: string }[],
@@ -278,10 +282,10 @@ export const V2 = {
   banners: {
     // Client's final banners with the Educate Me, Career Critics and Sparsh logos
     // (IQ-Arena-Banners-with-Sponsor-Logos). `ratio` is the mobile and desktop image shape.
-    freeMerch: { desktop: "/iq-arena/banner-prize-pop-desktop.webp", mobile: "/iq-arena/banner-prize-pop-mobile.webp", ratio: "aspect-[750/1000] md:aspect-[1920/800]", alt: "IQ Arena 2027 by Educate Me, Career Critics and Sparsh Global Business School. ₹90,000 in cash prizes: ₹50,000, ₹30,000 and ₹10,000. Entry ₹149. Register now." },
-    seats: { desktop: "/iq-arena/banner-torn-poster-desktop.webp", mobile: "/iq-arena/banner-torn-poster-mobile.webp", ratio: "aspect-[750/1000] md:aspect-[1920/800]", alt: "Educate Me, Career Critics and Sparsh Global Business School present IQ Arena 2027, the ultimate quiz championship. 23 January 2027, Sparsh Business School, Noida. Register now for ₹149." },
+    freeMerch: { desktop: "/iq-arena-assets/banner-prize-pop-desktop.webp", mobile: "/iq-arena-assets/banner-prize-pop-mobile.webp", ratio: "aspect-[750/1000] md:aspect-[1920/800]", alt: "IQ Arena 2027 by Educate Me, Career Critics and Sparsh Global Business School. ₹90,000 in cash prizes: ₹50,000, ₹30,000 and ₹10,000. Entry ₹149. Register now." },
+    seats: { desktop: "/iq-arena-assets/banner-torn-poster-desktop.webp", mobile: "/iq-arena-assets/banner-torn-poster-mobile.webp", ratio: "aspect-[750/1000] md:aspect-[1920/800]", alt: "Educate Me, Career Critics and Sparsh Global Business School present IQ Arena 2027, the ultimate quiz championship. 23 January 2027, Sparsh Global Business School, Noida. Register now for ₹149." },
     // No sponsor-logo version of this one exists yet. Banner from the PDF, sharpened with Real-ESRGAN.
-    nextChampion: { desktop: "/iq-arena/banner-next-champion-desktop.webp", mobile: "/iq-arena/banner-next-champion-mobile.webp", ratio: "aspect-[750/420] md:aspect-[1400/262]", alt: "Are you the next champion? ₹50,000 for the winner. Register for ₹149." },
+    nextChampion: { desktop: "/iq-arena-assets/banner-next-champion-desktop.webp", mobile: "/iq-arena-assets/banner-next-champion-mobile.webp", ratio: "aspect-[750/420] md:aspect-[1400/262]", alt: "Are you the next champion? ₹50,000 for the winner. Register for ₹149." },
   },
 } as const;
 
@@ -323,3 +327,33 @@ export const TICKER = [
 
 
 export const TERMS_PATH = "/iq-arena/terms";
+
+/**
+ * 2026 batch: real students placed at top institutes, shown as a drag-to-scroll trust strip on
+ * the IQ Arena page. Photos are in frontend/public/iq-arena-assets/batch-2026 (originals in the
+ * project's Dragger/ folder). Order follows the client's list, with the rest appended after.
+ */
+export const BATCH_2026 = [
+  { slug: "saanvi-godbole", name: "Saanvi Godbole", institute: "IIM Jammu, SIBM Pune" },
+  { slug: "vishal-shivhare", name: "Vishal Shivhare", institute: "Great Lakes Chennai" },
+  { slug: "khushi-agarwal", name: "Khushi Agarwal", institute: "Great Lakes Gurugram" },
+  { slug: "ashutosh-rastogi", name: "Ashutosh Rastogi", institute: "LBSIM Delhi" },
+  { slug: "naman-varshney", name: "Naman Varshney", institute: "NMIMS Navi Mumbai" },
+  { slug: "ananya-singh", name: "Ananya Singh", institute: "Jaipuria School of Business" },
+  { slug: "sumit-gyawali", name: "Sumit Gyawali", institute: "SOIL Gurgaon" },
+  { slug: "kumar-chandan", name: "Kumar Chandan", institute: "NMIMS Mumbai" },
+  { slug: "akanksha-sharma", name: "Akanksha Sharma", institute: "NMIMS Mumbai" },
+  { slug: "aarjav-jain", name: "Aarjav Jain", institute: "GIBS Bangalore" },
+  // The rest of the batch, in no particular order.
+  { slug: "ayush-agarwal", name: "Ayush Agarwal", institute: "IILM Greater Noida" },
+  { slug: "bhavya-vats", name: "Bhavya Vats", institute: "FOSTIIMA Elite" },
+  { slug: "chaitanya-sawarkar", name: "Chaitanya Sawarkar", institute: "RIIMS Pune" },
+  { slug: "gajendra-singh-tomar", name: "Gajendra Singh Tomar", institute: "FIIB Delhi" },
+  { slug: "hardik-pahuja", name: "Hardik Pahuja", institute: "GL Bajaj" },
+  { slug: "manasvi-grover", name: "Manasvi Grover", institute: "SOIL Gurgaon" },
+  { slug: "priya-rupshree", name: "Priya Rupshree", institute: "Asian School of Business" },
+  { slug: "shakyansha-kumari", name: "Shakyansha Kumari", institute: "IILM Greater Noida" },
+  { slug: "shivangi-srivastava", name: "Shivangi Srivastava", institute: "Wellingkar, XISS" },
+  { slug: "tanish-sethi", name: "Tanish Sethi", institute: "Atlas Mumbai" },
+  { slug: "yatharth-bansal", name: "Yatharth Bansal", institute: "GIBS Bangalore" },
+] as const;

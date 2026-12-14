@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -162,6 +163,12 @@ const AdminDashboard = () => {
   const [adsCurrentPage, setAdsCurrentPage] = useState(1);
   const [adsTotalPages, setAdsTotalPages] = useState(1);
   const [adsTotalItems, setAdsTotalItems] = useState(0);
+  const [sessionsCurrentPage, setSessionsCurrentPage] = useState(1);
+  const [sessionsTotalPages, setSessionsTotalPages] = useState(1);
+  const [sessionsTotalItems, setSessionsTotalItems] = useState(0);
+  const [sessionsMonth, setSessionsMonth] = useState(""); // "" = all months; otherwise "YYYY-MM"
+  const [sessionMonthOptions, setSessionMonthOptions] = useState<{ month: string; count: number }[]>([]);
+  const [exportingSessions, setExportingSessions] = useState(false);
   const itemsPerPage = 10;
 
   const api = axios.create({
@@ -387,12 +394,15 @@ const AdminDashboard = () => {
     }
   };
 
-  const fetchBookSessions = async () => {
+  const fetchBookSessions = async (page?: number, month?: string) => {
     try {
       setLoading((prev) => ({ ...prev, sessions: true }));
       const token = getAuthToken();
+      const usePage = page || sessionsCurrentPage || 1;
+      const useMonth = month !== undefined ? month : sessionsMonth;
       const response = await api.get("/booking/allbooking", {
-        headers: { Authorization: `Bearer ${token}` }
+        headers: { Authorization: `Bearer ${token}` },
+        params: { page: usePage, limit: itemsPerPage, month: useMonth || undefined }
       });
 
       let sessions: Session[] = [];
@@ -405,11 +415,69 @@ const AdminDashboard = () => {
       }
 
       setBookSessions(sessions);
+      if (response.data.pagination) {
+        setSessionsTotalPages(response.data.pagination.totalPages || 1);
+        setSessionsTotalItems(response.data.pagination.totalBookings ?? sessions.length);
+        setSessionsCurrentPage(usePage);
+      } else {
+        // Older API shape with no pagination info: fall back to what was actually returned.
+        setSessionsTotalPages(1);
+        setSessionsTotalItems(sessions.length);
+        setSessionsCurrentPage(1);
+      }
     } catch (error) {
       console.error("Error fetching sessions:", error);
       setBookSessions([]);
+      setSessionsTotalPages(1);
+      setSessionsTotalItems(0);
     } finally {
       setLoading((prev) => ({ ...prev, sessions: false }));
+    }
+  };
+
+  // Distinct months that actually have bookings, for the "filter by month" dropdown.
+  const fetchSessionMonths = async () => {
+    try {
+      const token = getAuthToken();
+      const response = await api.get("/booking/months", {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (Array.isArray(response.data.months)) {
+        setSessionMonthOptions(response.data.months);
+      }
+    } catch (error) {
+      console.error("Error fetching session months:", error);
+    }
+  };
+
+  const handleSessionsMonthChange = (month: string) => {
+    const useMonth = month === "all" ? "" : month;
+    setSessionsMonth(useMonth);
+    fetchBookSessions(1, useMonth);
+  };
+
+  const handleExportSessions = async () => {
+    setExportingSessions(true);
+    try {
+      const token = getAuthToken();
+      const response = await api.get("/booking/export", {
+        headers: { Authorization: `Bearer ${token}` },
+        params: { month: sessionsMonth || undefined },
+        responseType: "blob"
+      });
+      const url = window.URL.createObjectURL(new Blob([response.data], { type: "text/csv;charset=utf-8;" }));
+      const link = document.createElement("a");
+      link.href = url;
+      const suffix = sessionsMonth ? `_${sessionsMonth}` : "";
+      link.setAttribute("download", `Counselling_Sessions${suffix}_${new Date().toISOString().split("T")[0]}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Error exporting sessions:", error);
+    } finally {
+      setExportingSessions(false);
     }
   };
 
@@ -801,7 +869,9 @@ const AdminDashboard = () => {
       ...ugApps.filter(app => app.paymentStatus === 'success' || app.paymentStatus === 'paid'),
       ...pgApps.filter(app => app.paymentStatus === 'success' || app.paymentStatus === 'paid')
     ].length;
-    const sessionCount = bookSess.length;
+    // sessionsTotalItems is the real count from the server, not just this page's rows (bookSess.length
+    // would only ever show the fetched page size, capping out at 50/10 even when more exist).
+    const sessionCount = sessionsTotalItems || bookSess.length;
 
     const newStats: Stat[] = [
       { 
@@ -840,7 +910,7 @@ const AdminDashboard = () => {
 
   useEffect(() => {
     calculateStats();
-  }, [ugApplications, pgApplications, bookSessions]);
+  }, [ugApplications, pgApplications, bookSessions, sessionsTotalItems]);
 
   useEffect(() => {
     const fetchAllData = async () => {
@@ -850,6 +920,7 @@ const AdminDashboard = () => {
           fetchUGApplications(),
           fetchPGApplications(),
           fetchBookSessions(),
+          fetchSessionMonths(),
           fetchAdsRegistrations()
         ]);
       } catch (error) {
@@ -1336,10 +1407,33 @@ const AdminDashboard = () => {
                   </CardTitle>
                   <CardDescription>Booked counselling session requests</CardDescription>
                 </div>
-                {/* <Button className="bg-orange-500 hover:bg-orange-600 text-white">
-                  <Download className="w-4 h-4 mr-2" />
-                  Export
-                </Button> */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <Select value={sessionsMonth || "all"} onValueChange={handleSessionsMonthChange}>
+                    <SelectTrigger className="w-[180px] border-orange-200">
+                      <SelectValue placeholder="All months" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All months</SelectItem>
+                      {sessionMonthOptions.map((m) => (
+                        <SelectItem key={m.month} value={m.month}>
+                          {new Date(`${m.month}-01T00:00:00`).toLocaleDateString("en-IN", { month: "long", year: "numeric" })} ({m.count})
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Button
+                    onClick={handleExportSessions}
+                    disabled={exportingSessions}
+                    className="bg-orange-500 hover:bg-orange-600 text-white"
+                  >
+                    {exportingSessions ? (
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    ) : (
+                      <Download className="w-4 h-4 mr-2" />
+                    )}
+                    Download Excel
+                  </Button>
+                </div>
               </div>
             </CardHeader>
             <CardContent>
@@ -1374,7 +1468,7 @@ const AdminDashboard = () => {
                           >
                             <TableCell className="px-4 py-3">
                               <div className="font-mono text-xs text-gray-600">
-                                #{String(index + 1).padStart(3, '0')}
+                                #{String((sessionsCurrentPage - 1) * itemsPerPage + index + 1).padStart(3, '0')}
                               </div>
                             </TableCell>
                             <TableCell className="px-4 py-3">
@@ -1434,6 +1528,34 @@ const AdminDashboard = () => {
                   </Table>
                 </div>
               </div>
+
+              {!loading.sessions && sessionsTotalPages > 1 && (
+                <div className="px-4 py-3 bg-orange-50/30 border-t border-orange-100 flex items-center justify-between">
+                  <p className="text-xs text-gray-500 italic">
+                    Showing {(sessionsCurrentPage - 1) * itemsPerPage + 1} to {Math.min(sessionsCurrentPage * itemsPerPage, sessionsTotalItems)} of {sessionsTotalItems} sessions
+                  </p>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-8"
+                      onClick={() => fetchBookSessions(sessionsCurrentPage - 1)}
+                      disabled={sessionsCurrentPage === 1}
+                    >
+                      Prev
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-8"
+                      onClick={() => fetchBookSessions(sessionsCurrentPage + 1)}
+                      disabled={sessionsCurrentPage === sessionsTotalPages}
+                    >
+                      Next
+                    </Button>
+                  </div>
+                </div>
+              )}
             </CardContent>
           </Card>
         </motion.div>

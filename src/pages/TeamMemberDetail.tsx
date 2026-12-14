@@ -12,7 +12,7 @@ const TeamMemberDetail = () => {
     "nikhil-sewaramani": {
       name: "Mr. Nikhil Sewaramani",
       role: "Founder & CEO",
-      image: "/nikhil.jpg",
+      image: "/nikhil-about.jpeg",
       fullDescription: `As the Founder and CEO of Educate Me, I am driven by a vision to revolutionize education accessibility and career readiness for students across India and beyond. With a strong foundation in educational leadership and admissions strategy, I built Educate Me as a mission-led platform empowering learners to make informed academic and career decisions through mentorship, technology, and outcome-driven guidance.
 
     I combine entrepreneurial passion with strategic insight, with hands-on experience leading MBA admissions across top universities such as Sharda University and Bennett University (The Times Group), I developed deep expertise in student acquisition, academic counseling, and strategic enrollment growth at a PAN India level. 
@@ -294,7 +294,13 @@ Fluent in French and certified in Taxation, Kajol blends analytical depth with c
                         ? "w-full object-cover object-center"
                         : "w-full h-full object-cover"
                     }
-                    style={member.name === "Dr. Esha Ahirwar" ? { objectPosition: 'center', height: '151%' } : {}}
+                    style={
+                      member.name === "Dr. Esha Ahirwar"
+                        ? { objectPosition: 'center', height: '151%' }
+                        : member.name === "Mr. Nikhil Sewaramani"
+                          ? { objectPosition: 'center 100%', transform: 'scale(1.18)' }
+                          : {}
+                    }
                     onError={(e) => {
                       (e.target as HTMLImageElement).style.display = 'none';
                     }}

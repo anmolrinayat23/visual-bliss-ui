@@ -20,30 +20,15 @@ const BookSession = ({ showFooter = true }) => {
   const [email, setEmail] = useState("");
   const [studentClass, setStudentClass] = useState("");
   const [interest, setInterest] = useState("");
-  const [touched, setTouched] = useState({ mobile: false, email: false });
-
-  // ----------------------------
-  // VALIDATION HELPERS
-  // ----------------------------
-  const isValidMobile = (value: string) => /^[0-9]{10}$/.test(value);
-  const isValidEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-
-  const mobileError = touched.mobile && mobile && !isValidMobile(mobile) 
-    ? "Please enter a valid 10-digit mobile number" 
-    : "";
-  const emailError = touched.email && email && !isValidEmail(email) 
-    ? "Please enter a valid email address" 
-    : "";
-
-  const isFormValid = name && isValidMobile(mobile) && isValidEmail(email) && studentClass && interest;
+  const [submitting, setSubmitting] = useState(false);
 
   // ----------------------------
   // SUBMIT HANDLER
   // ----------------------------
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-
-    if (!isFormValid) return;
+    if (submitting) return; // block double clicks while the request is in flight
+    setSubmitting(true);
 
     const data = {
       name,
@@ -67,7 +52,12 @@ const BookSession = ({ showFooter = true }) => {
       const result = await res.json();
       console.log("Response:", result);
 
-      alert("Booking Successful!");
+      if (!res.ok) {
+        alert(result.message || "Something went wrong!");
+        return;
+      }
+
+      alert(result.duplicate ? result.message : "Booking Successful!");
 
       // Clear form
       setName("");
@@ -75,11 +65,12 @@ const BookSession = ({ showFooter = true }) => {
       setEmail("");
       setStudentClass("");
       setInterest("");
-      setTouched({ mobile: false, email: false });
 
     } catch (error) {
       console.log("Error:", error);
       alert("Something went wrong!");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -170,28 +161,24 @@ const BookSession = ({ showFooter = true }) => {
                     <div className="relative">
                       <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                       <Input
-                        placeholder="Enter your 10-digit number"
+                        placeholder="Enter your number"
                         value={mobile}
-                        onChange={(e) => setMobile(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                        onBlur={() => setTouched(prev => ({ ...prev, mobile: true }))}
-                        className={`pl-10 h-12 rounded-xl ${mobileError ? 'border-red-500 focus-visible:ring-red-500' : ''}`}
+                        onChange={(e) => setMobile(e.target.value)}
+                        className="pl-10 h-12 rounded-xl"
                       />
                     </div>
-                    {mobileError && <p className="text-sm text-red-500">{mobileError}</p>}
                   </div>
 
                   {/* Email */}
                   <div className="space-y-2">
-                    <Label className="text-sm font-semibold text-gray-700">Email Address *</Label>
+                    <Label className="text-sm font-semibold text-gray-700">Email Address</Label>
                     <Input
                       type="email"
-                      placeholder="Enter your email address"
+                      placeholder="you@example.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      onBlur={() => setTouched(prev => ({ ...prev, email: true }))}
-                      className={`h-12 rounded-xl ${emailError ? 'border-red-500 focus-visible:ring-red-500' : ''}`}
+                      className="h-12 rounded-xl"
                     />
-                    {emailError && <p className="text-sm text-red-500">{emailError}</p>}
                   </div>
 
                   {/* Class */}
@@ -242,10 +229,10 @@ const BookSession = ({ showFooter = true }) => {
                   <Button
                     size="lg"
                     type="submit"
-                    disabled={!isFormValid}
-                    className="w-full h-14 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-semibold text-md rounded-xl transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none disabled:hover:scale-100"
+                    disabled={submitting}
+                    className="w-full h-14 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-semibold text-md rounded-xl transform hover:scale-105"
                   >
-                    Book Free Session
+                    {submitting ? "Booking..." : "Book Free Session"}
                   </Button>
 
                   <p className="text-center text-sm text-gray-500">

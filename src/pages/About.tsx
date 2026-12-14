@@ -26,7 +26,7 @@ const About = ({ showFooter = true }) => {
       description: "Visionary education leader transforming career readiness through innovative mentorship and strategic enrollment growth across India.",
       achievement: "IIHM Kolkata graduate with 5+ years leadership at top universities, personally guiding thousands of students to success.",
       avatar: "NS",
-      image: "/nikhil.jpg",
+      image: "/nikhil-about.jpeg",
       highlight: "Building a movement to educate, empower, and elevate",
       fullDescription: `As the Founder and CEO of Educate Me, I am driven by a vision to revolutionize education accessibility and career readiness for students across India and beyond. With a strong foundation in educational leadership and admissions strategy, I built Educate Me as a mission-led platform empowering learners to make informed academic and career decisions through mentorship, technology, and outcome-driven guidance.`
     },
@@ -218,7 +218,7 @@ const About = ({ showFooter = true }) => {
             <div className="about-team-grid">
               {leadershipTeam.map((member) => (
                 <Card key={member.id} className="about-team-card">
-                  <div className="about-team-photo">
+                  <div className={`about-team-photo ${member.id === "nikhil-sewaramani" ? "about-team-photo-nikhil" : ""}`}>
                     <img
                       src={member.image}
                       alt={member.name}

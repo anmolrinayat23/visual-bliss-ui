@@ -12,7 +12,6 @@ import {
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import AnnouncementPopup from "@/components/AnnouncementPopup";
-import counsellingPhoto from "@/assets/counselling.jpg";
 import "./Services.css";
 
 type ServicesProps = {
@@ -88,8 +87,8 @@ const Services = ({ showFooter = true }: ServicesProps) => (
 
           <div className="services-banner">
             <img
-              src={counsellingPhoto}
-              alt="A student talking through her education plans with a counsellor"
+              src="/home-design/services-students.jpg"
+              alt="Educate Me students gathered together during an outdoor guidance session"
               fetchPriority="high"
             />
             <span className="services-banner-chip">

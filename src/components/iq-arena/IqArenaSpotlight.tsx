@@ -3,10 +3,11 @@ import { Link, useNavigate } from "react-router-dom";
 import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import { ArrowRight, CalendarDays, Lightbulb, MapPin, Ticket, TrendingUp, Trophy, User, Users, Zap } from "lucide-react";
 import { Countdown, GradientText, ShineSweep } from "@/components/iq-arena/ArenaShared";
-import { AUTH_REDIRECT_PATH, IQ_ARENA, POSTER, REGISTER_PATH, ROUNDS, formatINR } from "@/lib/iqArena";
+import { IQ_ARENA, POSTER, REGISTER_PATH, ROUNDS, formatINR } from "@/lib/iqArena";
+import { IQ_EVENTS, track } from "@/lib/tracking";
 
-// The poster lives in frontend/public (1600 x 900). If it ever fails to load, a poster-style
-// placeholder is shown instead of a broken image.
+// The poster lives in frontend/public/iq-arena-assets: a wide version for tablets and laptops,
+// a tall one for phones. If it ever fails to load, a poster-style placeholder is shown instead.
 const BANNER_SOURCES = [POSTER.src];
 const BANNER_ALT = POSTER.alt;
 
@@ -200,9 +201,10 @@ const IqArenaSpotlight = () => {
     rotateY.set(0);
   };
 
+  // Registration no longer needs a login.
   const goRegister = () => {
-    const token = localStorage.getItem("token");
-    navigate(token ? REGISTER_PATH : AUTH_REDIRECT_PATH);
+    track(IQ_EVENTS.registerClick, { button_text: "Homepage IQ Arena Register", page: "home" });
+    navigate(REGISTER_PATH);
   };
 
   return (
@@ -271,21 +273,24 @@ const IqArenaSpotlight = () => {
             <Link
               to="/iq-arena"
               aria-label="Open IQ Arena 2027 details"
-              className="group relative block aspect-[16/9] overflow-hidden rounded-[1.65rem] bg-[#0b0b12] [container-type:inline-size] focus:outline-none focus-visible:ring-4 focus-visible:ring-orange-400/60"
+              className="group relative block aspect-[750/1000] overflow-hidden rounded-[1.65rem] md:aspect-[1920/800] bg-[#0b0b12] [container-type:inline-size] focus:outline-none focus-visible:ring-4 focus-visible:ring-orange-400/60"
             >
               {bannerFailed ? (
                 <BannerPlaceholder />
               ) : (
-                <img
-                  src={BANNER_SOURCES[srcIndex]}
-                  alt={BANNER_ALT}
-                  width={POSTER.width}
-                  height={POSTER.height}
-                  loading="lazy"
-                  decoding="async"
-                  onError={() => setSrcIndex((i) => i + 1)}
-                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                />
+                <picture>
+                  <source media="(min-width: 768px)" srcSet={BANNER_SOURCES[srcIndex]} width={POSTER.width} height={POSTER.height} />
+                  <img
+                    src={POSTER.mobileSrc}
+                    alt={BANNER_ALT}
+                    width={POSTER.mobileWidth}
+                    height={POSTER.mobileHeight}
+                    loading="lazy"
+                    decoding="async"
+                    onError={() => setSrcIndex((i) => i + 1)}
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                  />
+                </picture>
               )}
               {/* occasional light sweep across the poster */}
               {!reduceMotion && (

@@ -211,46 +211,6 @@ const Courses = ({ showFooter = true }) => {
       image: "/bms_new.jpeg"
     },
     {
-      title: "BPT",
-      description:
-        "Physiotherapy program focusing on movement science, rehabilitation, and therapeutic practices.",
-      buttonText: "Apply Now",
-      category: "Medical Science",
-      image: "/bpt_new.jpeg"
-    },
-    {
-      title: "BSc Nursing",
-      description:
-        "Undergraduate nursing program focusing on clinical skills, patient care, and healthcare practices.",
-      buttonText: "Apply Now",
-      category: "Medical Science",
-      image: "/bscnursing_new.jpeg"
-    },
-    {
-      title: "MBBS (MD)",
-      description:
-        "Bachelor of Medicine, Bachelor of Surgery (MBBS) program for comprehensive medical education and clinical training.",
-      buttonText: "Apply Now",
-      category: "Medical Science",
-      image: "/MBBS.png"
-    },
-    {
-      title: "M-Pharma",
-      description:
-        "Master of Pharmacy program for advanced pharmaceutical education and research.",
-      buttonText: "Apply Now",
-      category: "Medical Science",
-      image: "/Mpharma.png"
-    },
-    {
-      title: "B-Pharma",
-      description:
-        "Bachelor of Pharmacy program for foundational pharmaceutical education and practice.",
-      buttonText: "Apply Now",
-      category: "Medical Science",
-      image: "/Bpharma.png"
-    },
-    {
       title: "Forensic Sciences",
       description:
         "Bachelor of Forensic Sciences program for foundational forensic education and practice.",
